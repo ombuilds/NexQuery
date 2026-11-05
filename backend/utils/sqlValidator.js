@@ -5,21 +5,57 @@ const parser = new Parser();
 
 const MAX_ROWS = 100;
 
+const ALLOWED_TABLES = new Set([
+  "customers",
+  "categories",
+  "products",
+  "orders",
+  "order_items",
+]);
 
-const containsDangerousOperation = (ast) => {
-  // Reject SELECT INTO OUTFILE, DUMPFILE, or variable destinations
-  if (ast.into && ast.into.position !== null) {
-    return true;
+// Inspect every table reference in the SQL AST
+const inspectSQL = (node, tables = []) => {
+  if (!node || typeof node !== "object") {
+    return tables;
   }
 
-  // Reject locking reads such as FOR UPDATE
-  if (ast.locking_read !== null && ast.locking_read !== undefined) {
-    return true;
+  if (Array.isArray(node)) {
+    node.forEach((item) => inspectSQL(item, tables));
+    return tables;
   }
 
-  return false;
+  // Identify actual table-reference nodes
+  if (
+    Object.prototype.hasOwnProperty.call(node, "db") &&
+    Object.prototype.hasOwnProperty.call(node, "table") &&
+    typeof node.table === "string"
+  ) {
+    tables.push({
+      table: node.table.toLowerCase(),
+      database: node.db,
+    });
+  }
+
+  // Inspect nested SELECT statements too
+  if (node.type === "select") {
+    if (node.into && node.into.position !== null) {
+      throw new Error("SELECT INTO operations are not allowed");
+    }
+
+    if (node.locking_read !== null && node.locking_read !== undefined) {
+      throw new Error("Locking reads are not allowed");
+    }
+
+    // Keep initial version simple: reject CTEs
+    if (node.with) {
+      throw new Error("CTEs are not allowed");
+    }
+  }
+
+  Object.values(node).forEach((value) => inspectSQL(value, tables));
+
+  return tables;
 };
-
 
 const validateSQL = (sql) => {
   try {
@@ -33,29 +69,43 @@ const validateSQL = (sql) => {
       throw new Error("SQL query cannot be empty");
     }
 
-    // Parse the SQL query
     const ast = parser.astify(cleanSQL, {
       database: "MySQL",
     });
-
-    
 
     // Reject multiple statements
     if (Array.isArray(ast)) {
       throw new Error("Multiple SQL statements are not allowed");
     }
 
-    // Allow only SELECT statements
+    // Allow only SELECT
     if (ast.type !== "select") {
       throw new Error("Only SELECT queries are allowed");
     }
 
-    // Reject dangerous SELECT operations
-    if (containsDangerousOperation(ast)) {
-      throw new Error("Dangerous SQL operation detected");
+    // Inspect all table references
+    const tables = inspectSQL(ast);
+
+    if (tables.length === 0) {
+      throw new Error("Query must reference an allowed table");
     }
 
-    // Add an outer limit to cap returned rows
+    for (const reference of tables) {
+      if (!ALLOWED_TABLES.has(reference.table)) {
+        throw new Error(
+          `Access to table '${reference.table}' is not allowed`
+        );
+      }
+
+      if (
+        reference.database &&
+        reference.database.toLowerCase() !== "querycraft_demo"
+      ) {
+        throw new Error("Access to other databases is not allowed");
+      }
+    }
+
+    // Enforce an outer result limit
     const safeSQL = `
       SELECT *
       FROM (${cleanSQL}) AS querycraft_result
@@ -66,7 +116,6 @@ const validateSQL = (sql) => {
       valid: true,
       sql: safeSQL.trim(),
     };
-
   } catch (error) {
     return {
       valid: false,

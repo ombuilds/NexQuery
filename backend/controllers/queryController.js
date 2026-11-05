@@ -15,19 +15,19 @@ const generateQuery = async (req, res) => {
     const result = await processQuestion(question);
 
     return res.status(200).json({
-      success: true,
-      message: "SQL generated and validated successfully",
-      data: result,
-    });
+    success: true,
+    message: "Query generated and executed successfully",
+    data: result,
+});
 
   } catch (error) {
     console.error("Query generation error:", error.message);
 
     return res.status(500).json({
-      success: false,
-      message: "Failed to generate SQL query",
-      error: error.message,
-    });
+    success: false,
+    message: "Query processing failed",
+    error: error.message,
+});
   }
 };
 

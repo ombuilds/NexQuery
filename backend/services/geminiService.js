@@ -41,7 +41,15 @@ SQL:
       throw new Error("Gemini returned an empty response");
     }
 
-    return sql.trim();
+    let cleanSQL = sql.trim();
+
+// Remove Markdown code fences if Gemini returns them
+cleanSQL = cleanSQL
+  .replace(/^```(?:sql)?\s*/i, "")
+  .replace(/\s*```$/i, "")
+  .trim();
+
+return cleanSQL;
   } catch (error) {
     console.error("Gemini SQL generation error:", error.message);
     throw error;
