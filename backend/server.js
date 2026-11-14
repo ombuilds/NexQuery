@@ -7,6 +7,7 @@ const cors = require("cors");
 const healthRoutes = require("./routes/healthRoutes");
 const authRoutes = require("./routes/authRoutes");
 const queryRoutes = require("./routes/queryRoutes");
+const schemaRoutes = require("./routes/schemaRoutes");
 
 const { connectMySQL } = require("./config/mysql");
 const connectMongoDB = require("./config/mongodb");
@@ -21,6 +22,7 @@ app.use(express.json());
 app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/query", queryRoutes);
+app.use("/api/schema", schemaRoutes);
 
 // Root route
 app.get("/", (req, res) => {
