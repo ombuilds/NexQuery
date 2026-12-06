@@ -1,47 +1,38 @@
-
 const { pool } = require("../config/mysql");
 
-const getDatabaseSchema = async () => {
+const CACHE_TTL_MS = 5 * 60 * 1000;
+
+let schemaCache = null;
+let detailsCache = null;
+let tablesCache = null;
+
+const isFresh = (entry) => entry && entry.expiresAt > Date.now();
+
+const clearSchemaCache = () => {
+  schemaCache = null;
+  detailsCache = null;
+  tablesCache = null;
+};
+
+const getDatabase = () => {
   const database = process.env.MYSQL_DATABASE;
 
-  // Retrieve actual tables and columns
-  const [columns] = await pool.query(
-    `SELECT
-       TABLE_NAME,
-       COLUMN_NAME,
-       DATA_TYPE,
-       COLUMN_KEY
-     FROM INFORMATION_SCHEMA.COLUMNS
-     WHERE TABLE_SCHEMA = ?
-     ORDER BY TABLE_NAME, ORDINAL_POSITION`,
-    [database]
-  );
-
-  // Retrieve actual foreign-key relationships
-  const [relationships] = await pool.query(
-    `SELECT
-       TABLE_NAME,
-       COLUMN_NAME,
-       REFERENCED_TABLE_NAME,
-       REFERENCED_COLUMN_NAME
-     FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE
-     WHERE TABLE_SCHEMA = ?
-       AND REFERENCED_TABLE_NAME IS NOT NULL`,
-    [database]
-  );
-
-  if (columns.length === 0) {
-    throw new Error("No database tables or columns found");
+  if (!database) {
+    throw new Error("MYSQL_DATABASE is not configured");
   }
 
+  return database;
+};
+
+const buildSchemaText = (columns, relationships, database) => {
   let schema = `Database: ${database}\n\n`;
+  const seenTables = new Set();
 
   for (const column of columns) {
     const tableName = column.TABLE_NAME;
 
-    let table = schema.includes(`Table: ${tableName}`);
-
-    if (!table) {
+    if (!seenTables.has(tableName)) {
+      seenTables.add(tableName);
       schema += `\nTable: ${tableName}\n`;
     }
 
@@ -68,37 +59,7 @@ const getDatabaseSchema = async () => {
   return schema;
 };
 
-
-const getDatabaseSchemaDetails = async () => {
-  const database = process.env.MYSQL_DATABASE;
-
-  const [columns] = await pool.query(
-    `SELECT
-       TABLE_NAME,
-       COLUMN_NAME,
-       DATA_TYPE,
-       COLUMN_KEY,
-       IS_NULLABLE,
-       COLUMN_DEFAULT,
-       EXTRA
-     FROM INFORMATION_SCHEMA.COLUMNS
-     WHERE TABLE_SCHEMA = ?
-     ORDER BY TABLE_NAME, ORDINAL_POSITION`,
-    [database]
-  );
-
-  const [relationships] = await pool.query(
-    `SELECT
-       TABLE_NAME,
-       COLUMN_NAME,
-       REFERENCED_TABLE_NAME,
-       REFERENCED_COLUMN_NAME
-     FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE
-     WHERE TABLE_SCHEMA = ?
-       AND REFERENCED_TABLE_NAME IS NOT NULL`,
-    [database]
-  );
-
+const buildSchemaDetails = (columns, relationships, database) => {
   const tables = {};
 
   for (const column of columns) {
@@ -135,8 +96,128 @@ const getDatabaseSchemaDetails = async () => {
   };
 };
 
+const getDatabaseSchema = async () => {
+  if (isFresh(schemaCache)) {
+    return schemaCache.value;
+  }
+
+  const database = getDatabase();
+
+  const [columns] = await pool.query(
+    `SELECT
+       TABLE_NAME,
+       COLUMN_NAME,
+       DATA_TYPE,
+       COLUMN_KEY
+     FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = ?
+     ORDER BY TABLE_NAME, ORDINAL_POSITION`,
+    [database]
+  );
+
+  const [relationships] = await pool.query(
+    `SELECT
+       TABLE_NAME,
+       COLUMN_NAME,
+       REFERENCED_TABLE_NAME,
+       REFERENCED_COLUMN_NAME
+     FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE
+     WHERE TABLE_SCHEMA = ?
+       AND REFERENCED_TABLE_NAME IS NOT NULL`,
+    [database]
+  );
+
+  if (columns.length === 0) {
+    throw new Error("No database tables or columns found");
+  }
+
+  const schema = buildSchemaText(columns, relationships, database);
+
+  schemaCache = {
+    value: schema,
+    expiresAt: Date.now() + CACHE_TTL_MS,
+  };
+
+  return schema;
+};
+
+const getAllowedTableNames = async () => {
+  if (isFresh(tablesCache)) {
+    return tablesCache.value;
+  }
+
+  const database = getDatabase();
+
+  const [rows] = await pool.query(
+    `SELECT TABLE_NAME
+     FROM INFORMATION_SCHEMA.TABLES
+     WHERE TABLE_SCHEMA = ?
+       AND TABLE_TYPE = 'BASE TABLE'
+     ORDER BY TABLE_NAME`,
+    [database]
+  );
+
+  const tableNames = rows
+    .map((row) => row.TABLE_NAME)
+    .filter(Boolean);
+
+  tablesCache = {
+    value: tableNames,
+    expiresAt: Date.now() + CACHE_TTL_MS,
+  };
+
+  return tableNames;
+};
+
+const getDatabaseSchemaDetails = async () => {
+  if (isFresh(detailsCache)) {
+    return detailsCache.value;
+  }
+
+  const database = getDatabase();
+
+  const [columns] = await pool.query(
+    `SELECT
+       TABLE_NAME,
+       COLUMN_NAME,
+       DATA_TYPE,
+       COLUMN_KEY,
+       IS_NULLABLE,
+       COLUMN_DEFAULT,
+       EXTRA
+     FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = ?
+     ORDER BY TABLE_NAME, ORDINAL_POSITION`,
+    [database]
+  );
+
+  const [relationships] = await pool.query(
+    `SELECT
+       TABLE_NAME,
+       COLUMN_NAME,
+       REFERENCED_TABLE_NAME,
+       REFERENCED_COLUMN_NAME
+     FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE
+     WHERE TABLE_SCHEMA = ?
+       AND REFERENCED_TABLE_NAME IS NOT NULL`,
+    [database]
+  );
+
+  const details = buildSchemaDetails(columns, relationships, database);
+
+  detailsCache = {
+    value: details,
+    expiresAt: Date.now() + CACHE_TTL_MS,
+  };
+
+  return details;
+};
 
 module.exports = {
   getDatabaseSchema,
   getDatabaseSchemaDetails,
+  getAllowedTableNames,
+  clearSchemaCache,
+  buildSchemaText,
+  buildSchemaDetails,
 };

@@ -1,5 +1,4 @@
-
-const { validateSQL } = require("./utils/sqlValidator");
+const { validateSQL } = require("../utils/sqlValidator");
 
 const testQueries = [
   "SELECT * FROM products",
@@ -12,6 +11,9 @@ const testQueries = [
   "DELETE FROM customers",
   "SELECT * FROM products FOR UPDATE",
   "SELECT * FROM products WHERE id IN (SELECT product_id FROM order_items)",
+  "SELECT SLEEP(10)",
+  "SELECT LOAD_FILE('/etc/passwd')",
+  "SELECT * FROM information_schema.tables",
 ];
 
 testQueries.forEach((query, index) => {

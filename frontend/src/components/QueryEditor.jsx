@@ -1,29 +1,41 @@
-
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
-  ArrowUp,
-  Sparkles,
-  LoaderCircle,
-  Code2,
-  Table2,
-  Clock3,
-  Database,
   AlertCircle,
+  ArrowUp,
+  Check,
+  Clock3,
+  Code2,
+  Copy,
+  Database,
+  Download,
+  LoaderCircle,
+  Sparkles,
+  Table2,
 } from "lucide-react";
+
 import api from "../services/api";
+import { downloadCsv } from "../utils/csv";
 
 export default function QueryEditor() {
-  const [question, setQuestion] = useState("");
+  const [searchParams] = useSearchParams();
+  const [question, setQuestion] = useState(
+    () => searchParams.get("question") || ""
+  );
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
 
   const handleGenerateQuery = async () => {
-    if (!question.trim()) return;
+    if (!question.trim()) {
+      return;
+    }
 
     setLoading(true);
     setError("");
     setResult(null);
+    setCopied(false);
 
     try {
       const response = await api.post("/query", {
@@ -34,12 +46,31 @@ export default function QueryEditor() {
       window.dispatchEvent(new Event("query-history-updated"));
     } catch (err) {
       setError(
-        err.response?.data?.error ||
         err.response?.data?.message ||
-        "Something went wrong while processing your query."
+          "Something went wrong while processing your query."
       );
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleCopySql = async () => {
+    if (!result?.generatedSQL) {
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(result.generatedSQL);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      setError("Could not copy the SQL to your clipboard.");
+    }
+  };
+
+  const handleExportCsv = () => {
+    if (result?.results?.length) {
+      downloadCsv("nexquery-results.csv", result.results);
     }
   };
 
@@ -61,9 +92,9 @@ export default function QueryEditor() {
 
         <textarea
           value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+          onChange={(event) => setQuestion(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
               handleGenerateQuery();
             }
           }}
@@ -73,15 +104,16 @@ export default function QueryEditor() {
           className="w-full resize-none bg-transparent text-sm leading-7 text-white outline-none placeholder:text-zinc-600 disabled:opacity-50"
         />
 
-        <div className="flex items-center justify-between border-t border-white/10 pt-4">
+        <div className="flex flex-col gap-3 border-t border-white/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
           <span className="text-xs text-zinc-500">
             Natural language to SQL · Ctrl + Enter to run
           </span>
 
           <button
+            type="button"
             onClick={handleGenerateQuery}
             disabled={!question.trim() || loading}
-            className="flex items-center gap-2 rounded-lg bg-violet-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex items-center justify-center gap-2 rounded-lg bg-violet-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {loading ? (
               <>
@@ -137,6 +169,15 @@ export default function QueryEditor() {
             <div className="flex items-center gap-2 border-b border-white/10 px-5 py-4">
               <Code2 size={17} className="text-violet-400" />
               <h3 className="text-sm font-medium">Generated SQL</h3>
+
+              <button
+                type="button"
+                onClick={handleCopySql}
+                className="ml-auto flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-zinc-400 transition hover:bg-white/5 hover:text-white"
+              >
+                {copied ? <Check size={14} /> : <Copy size={14} />}
+                {copied ? "Copied" : "Copy"}
+              </button>
             </div>
 
             <pre className="overflow-x-auto p-5 text-sm leading-7 text-emerald-300">
@@ -150,9 +191,22 @@ export default function QueryEditor() {
               <Table2 size={17} className="text-violet-400" />
               <h3 className="text-sm font-medium">Query results</h3>
 
-              <span className="ml-auto text-xs text-zinc-500">
-                {result.rowCount} rows
-              </span>
+              <div className="ml-auto flex items-center gap-3">
+                <span className="text-xs text-zinc-500">
+                  {result.rowCount} rows
+                </span>
+
+                {result.results?.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleExportCsv}
+                    className="flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-zinc-400 transition hover:bg-white/5 hover:text-white"
+                  >
+                    <Download size={14} />
+                    CSV
+                  </button>
+                )}
+              </div>
             </div>
 
             {result.results?.length > 0 ? (

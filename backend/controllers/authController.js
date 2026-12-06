@@ -2,23 +2,15 @@ const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
-const register = async (req, res) => {
+const signToken = (userId) => {
+  return jwt.sign({ userId }, process.env.JWT_SECRET, {
+    expiresIn: "7d",
+  });
+};
+
+const register = async (req, res, next) => {
   try {
-    const { name, email, password } = req.body;
-
-    if (!name || !email || !password) {
-      return res.status(400).json({
-        success: false,
-        message: "Name, email and password are required",
-      });
-    }
-
-    if (password.length < 8) {
-      return res.status(400).json({
-        success: false,
-        message: "Password must be at least 8 characters",
-      });
-    }
+    const { name, email, password } = req.validated?.body || req.body;
 
     const existingUser = await User.findOne({
       email: email.toLowerCase().trim(),
@@ -39,11 +31,7 @@ const register = async (req, res) => {
       password: hashedPassword,
     });
 
-    const token = jwt.sign(
-      { userId: user._id },
-      process.env.JWT_SECRET,
-      { expiresIn: "7d" }
-    );
+    const token = signToken(user._id);
 
     return res.status(201).json({
       success: true,
@@ -56,25 +44,20 @@ const register = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Registration error:", error.message);
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "Email already registered",
+      });
+    }
 
-    return res.status(500).json({
-      success: false,
-      message: "Registration failed",
-    });
+    return next(error);
   }
 };
 
-const login = async (req, res) => {
+const login = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
-
-    if (!email || !password) {
-      return res.status(400).json({
-        success: false,
-        message: "Email and password are required",
-      });
-    }
+    const { email, password } = req.validated?.body || req.body;
 
     const user = await User.findOne({
       email: email.toLowerCase().trim(),
@@ -99,11 +82,7 @@ const login = async (req, res) => {
       });
     }
 
-    const token = jwt.sign(
-      { userId: user._id },
-      process.env.JWT_SECRET,
-      { expiresIn: "7d" }
-    );
+    const token = signToken(user._id);
 
     return res.status(200).json({
       success: true,
@@ -116,18 +95,11 @@ const login = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Login error:", error.message);
-
-    return res.status(500).json({
-      success: false,
-      message: "Login failed",
-    });
+    return next(error);
   }
 };
 
-
-
-const getProfile = async (req, res) => {
+const getProfile = async (req, res, next) => {
   try {
     const user = await User.findById(req.user).select("-password");
 
@@ -147,15 +119,8 @@ const getProfile = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Profile error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Failed to fetch profile",
-    });
+    return next(error);
   }
 };
-
-
 
 module.exports = { register, login, getProfile };

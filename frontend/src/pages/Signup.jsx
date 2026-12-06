@@ -1,7 +1,13 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Sparkles, User, Mail, Lock, ArrowRight } from "lucide-react";
+import {
+  ArrowRight,
+  Lock,
+  Mail,
+  Sparkles,
+  User,
+} from "lucide-react";
+
 import api from "../services/api";
 
 export default function Signup() {
@@ -16,21 +22,28 @@ export default function Signup() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (e) => {
+  const handleChange = (event) => {
     setForm({
       ...form,
-      [e.target.name]: e.target.value,
+      [event.target.name]: event.target.value,
     });
   };
 
-  const handleSignup = async (e) => {
-    e.preventDefault();
+  const handleSignup = async (event) => {
+    event.preventDefault();
     setError("");
     setLoading(true);
 
     try {
       await api.post("/auth/register", form);
-      navigate("/login");
+
+      navigate("/login", {
+        replace: true,
+        state: {
+          message:
+            "Account created successfully. Please sign in.",
+        },
+      });
     } catch (err) {
       setError(
         err.response?.data?.message || "Registration failed."
@@ -79,6 +92,7 @@ export default function Signup() {
               onChange={handleChange}
               placeholder="Your name"
               required
+              minLength={2}
               className="w-full bg-transparent py-3 text-sm outline-none placeholder:text-zinc-600"
             />
           </div>
@@ -117,6 +131,10 @@ export default function Signup() {
               className="w-full bg-transparent py-3 text-sm outline-none placeholder:text-zinc-600"
             />
           </div>
+
+          <p className="mt-2 text-xs text-zinc-600">
+            Use at least 8 characters.
+          </p>
 
           {error && (
             <p className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-400">

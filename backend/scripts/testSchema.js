@@ -1,8 +1,7 @@
+require("dotenv").config({ quiet: true });
 
-require("dotenv").config();
-
-const { getDatabaseSchema } = require("./services/schemaService");
-const { connectMySQL } = require("./config/mysql");
+const { getDatabaseSchema } = require("../services/schemaService");
+const { connectMySQL } = require("../config/mysql");
 
 const testSchema = async () => {
   try {

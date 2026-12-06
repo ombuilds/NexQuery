@@ -1,11 +1,23 @@
-
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Sparkles, Mail, Lock, ArrowRight } from "lucide-react";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
+import {
+  ArrowRight,
+  Lock,
+  Mail,
+  Sparkles,
+} from "lucide-react";
+
 import api from "../services/api";
+import { useAuth } from "../context/auth-context";
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useAuth();
 
   const [form, setForm] = useState({
     email: "",
@@ -15,34 +27,37 @@ export default function Login() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (e) => {
+  const successMessage = location.state?.message;
+
+  const handleChange = (event) => {
     setForm({
       ...form,
-      [e.target.name]: e.target.value,
+      [event.target.name]: event.target.value,
     });
   };
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
+  const handleLogin = async (event) => {
+    event.preventDefault();
     setError("");
     setLoading(true);
 
     try {
       const response = await api.post("/auth/login", form);
-
       const token = response.data.token;
 
       if (!token) {
-        throw new Error("Login succeeded but no token was received.");
+        throw new Error(
+          "Login succeeded but no token was received."
+        );
       }
 
-      localStorage.setItem("nexquery_token", token);
+      login(token, response.data.user);
       navigate("/");
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        err.message ||
-        "Login failed. Please try again."
+          err.message ||
+          "Login failed. Please try again."
       );
     } finally {
       setLoading(false);
@@ -75,6 +90,12 @@ export default function Login() {
           <p className="mt-1 text-sm text-zinc-500">
             Enter your account credentials.
           </p>
+
+          {successMessage && (
+            <p className="mt-4 rounded-lg bg-emerald-500/10 p-3 text-sm text-emerald-400">
+              {successMessage}
+            </p>
+          )}
 
           <label className="mt-7 block text-sm text-zinc-300">
             Email address

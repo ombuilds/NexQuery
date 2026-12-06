@@ -1,17 +1,14 @@
+const mongoose = require("mongoose");
 const QueryHistory = require("../models/QueryHistory");
 const { processQuestion } = require("../services/queryService");
 
+const escapeRegex = (value) => {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+};
 
-const generateQuery = async (req, res) => {
+const generateQuery = async (req, res, next) => {
   try {
-    const { question } = req.body;
-
-    if (!question || typeof question !== "string" || !question.trim()) {
-      return res.status(400).json({
-        success: false,
-        message: "Please provide a valid question",
-      });
-    }
+    const { question } = req.validated?.body || req.body;
 
     const result = await processQuestion(question, req.user);
 
@@ -20,50 +17,36 @@ const generateQuery = async (req, res) => {
       message: "Query generated and executed successfully",
       data: result,
     });
-
   } catch (error) {
-    console.error("Query generation error:", error.message);
-
-    return res.status(500).json({
-      success: false,
-      message: "Query processing failed",
-      error: error.message,
-    });
+    return next(error);
   }
 };
 
-
-
-const getQueryHistory = async (req, res) => {
+const getQueryHistory = async (req, res, next) => {
   try {
-    // Step 1: Get page and limit from query parameters
-    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(
-      50,
-      Math.max(1, parseInt(req.query.limit, 10) || 10)
-    );
-
-    // Step 2: Calculate records to skip
+    const { page, limit, search } = req.validated?.query || req.query;
     const skip = (page - 1) * limit;
 
-    // Step 3: Fetch user's query history
-    const history = await QueryHistory.find({
-      user: req.user,
-    })
+    const filter = { user: req.user };
+
+    if (search) {
+      const safeSearch = escapeRegex(search);
+
+      filter.$or = [
+        { question: { $regex: safeSearch, $options: "i" } },
+        { generatedSQL: { $regex: safeSearch, $options: "i" } },
+      ];
+    }
+
+    const history = await QueryHistory.find(filter)
       .sort({ createdAt: -1, _id: -1 })
       .skip(skip)
       .limit(limit)
       .select("-__v");
 
-    // Step 4: Count total queries belonging to user
-    const totalQueries = await QueryHistory.countDocuments({
-      user: req.user,
-    });
-
-    // Step 5: Calculate total pages
+    const totalQueries = await QueryHistory.countDocuments(filter);
     const totalPages = Math.ceil(totalQueries / limit);
 
-    // Step 6: Send response
     return res.status(200).json({
       success: true,
       pagination: {
@@ -76,20 +59,153 @@ const getQueryHistory = async (req, res) => {
       },
       data: history,
     });
-
   } catch (error) {
-    console.error("History retrieval error:", error.message);
-
-    return res.status(500).json({
-      success: false,
-      message: "Failed to retrieve query history",
-    });
+    return next(error);
   }
 };
 
+const getQueryById = async (req, res, next) => {
+  try {
+    const { id } = req.validated?.params || req.params;
 
+    const query = await QueryHistory.findOne({
+      _id: id,
+      user: req.user,
+    }).select("-__v");
+
+    if (!query) {
+      return res.status(404).json({
+        success: false,
+        message: "Query history item not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: query,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+const deleteQueryById = async (req, res, next) => {
+  try {
+    const { id } = req.validated?.params || req.params;
+
+    const query = await QueryHistory.findOneAndDelete({
+      _id: id,
+      user: req.user,
+    });
+
+    if (!query) {
+      return res.status(404).json({
+        success: false,
+        message: "Query history item not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Query deleted from history",
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+const getQueryStats = async (req, res, next) => {
+  try {
+    const userObjectId = new mongoose.Types.ObjectId(req.user);
+
+    const summaryResult = await QueryHistory.aggregate([
+      { $match: { user: userObjectId } },
+      {
+        $group: {
+          _id: null,
+          totalQueries: { $sum: 1 },
+          successCount: {
+            $sum: { $cond: [{ $eq: ["$status", "success"] }, 1, 0] },
+          },
+          failedCount: {
+            $sum: { $cond: [{ $eq: ["$status", "failed"] }, 1, 0] },
+          },
+          avgExecutionTimeMs: { $avg: "$executionTimeMs" },
+          totalRows: { $sum: "$rowCount" },
+        },
+      },
+    ]);
+
+    const summary = summaryResult[0] || {};
+    const totalQueries = summary.totalQueries || 0;
+    const successCount = summary.successCount || 0;
+
+    const startDate = new Date();
+    startDate.setUTCHours(0, 0, 0, 0);
+    startDate.setUTCDate(startDate.getUTCDate() - 6);
+
+    const dailyResult = await QueryHistory.aggregate([
+      {
+        $match: {
+          user: userObjectId,
+          createdAt: { $gte: startDate },
+        },
+      },
+      {
+        $group: {
+          _id: {
+            $dateToString: {
+              format: "%Y-%m-%d",
+              date: "$createdAt",
+            },
+          },
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { _id: 1 } },
+    ]);
+
+    const dailyCounts = new Map(
+      dailyResult.map((item) => [item._id, item.count])
+    );
+
+    const queriesLast7Days = Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(startDate);
+      date.setUTCDate(startDate.getUTCDate() + index);
+      const key = date.toISOString().slice(0, 10);
+
+      return {
+        date: key,
+        count: dailyCounts.get(key) || 0,
+      };
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        totalQueries,
+        successCount,
+        failedCount: summary.failedCount || 0,
+        successRate:
+          totalQueries > 0
+            ? Math.round((successCount / totalQueries) * 100)
+            : 0,
+        avgExecutionTimeMs: Math.round(
+          summary.avgExecutionTimeMs || 0
+        ),
+        totalRows: summary.totalRows || 0,
+        queriesLast7Days,
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
 
 module.exports = {
   generateQuery,
   getQueryHistory,
+  getQueryById,
+  deleteQueryById,
+  getQueryStats,
 };

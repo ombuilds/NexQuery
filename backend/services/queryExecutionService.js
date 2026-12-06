@@ -1,5 +1,5 @@
-
 const { pool } = require("../config/mysql");
+const AppError = require("../utils/AppError");
 
 const executeSQL = async (sql) => {
   const startTime = Date.now();
@@ -11,15 +11,20 @@ const executeSQL = async (sql) => {
     });
 
     const executionTimeMs = Date.now() - startTime;
+    const resultRows = Array.isArray(rows) ? rows : [];
 
     return {
-      rows,
-      rowCount: rows.length,
+      rows: resultRows,
+      rowCount: resultRows.length,
       executionTimeMs,
     };
   } catch (error) {
-    console.error("SQL execution error:", error.message);
-    throw new Error("Failed to execute SQL query");
+    console.error("SQL execution error:", error.code || error.message);
+
+    throw new AppError(
+      "The query could not be executed. Please try rephrasing your question.",
+      500
+    );
   }
 };
 

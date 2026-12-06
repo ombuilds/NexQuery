@@ -4,20 +4,58 @@ import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import QueryHistory from "./pages/QueryHistory";
+import SchemaExplorer from "./pages/SchemaExplorer";
+import { useAuth } from "./context/auth-context";
+
+function LoadingScreen() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-[#09090b] text-sm text-zinc-400">
+      Loading workspace...
+    </div>
+  );
+}
 
 function ProtectedRoute({ children }) {
-  const token = localStorage.getItem("nexquery_token");
+  const { token, loading } = useAuth();
+
+  if (loading) {
+    return <LoadingScreen />;
+  }
 
   return token ? children : <Navigate to="/login" replace />;
+}
+
+function PublicOnlyRoute({ children }) {
+  const { token, loading } = useAuth();
+
+  if (loading) {
+    return <LoadingScreen />;
+  }
+
+  return token ? <Navigate to="/" replace /> : children;
 }
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/login" element={<Login />} />
+        <Route
+          path="/login"
+          element={
+            <PublicOnlyRoute>
+              <Login />
+            </PublicOnlyRoute>
+          }
+        />
 
-        <Route path="/signup" element={<Signup />} />
+        <Route
+          path="/signup"
+          element={
+            <PublicOnlyRoute>
+              <Signup />
+            </PublicOnlyRoute>
+          }
+        />
 
         <Route
           path="/"
@@ -28,12 +66,20 @@ export default function App() {
           }
         />
 
-        {/* Paste the history route here */}
         <Route
           path="/history"
           element={
             <ProtectedRoute>
               <QueryHistory />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/schema"
+          element={
+            <ProtectedRoute>
+              <SchemaExplorer />
             </ProtectedRoute>
           }
         />

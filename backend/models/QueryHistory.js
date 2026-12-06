@@ -16,7 +16,12 @@ const queryHistorySchema = new mongoose.Schema(
 
     generatedSQL: {
       type: String,
-      required: true,
+      default: "",
+    },
+
+    validatedSQL: {
+      type: String,
+      default: "",
     },
 
     executionTimeMs: {
@@ -34,10 +39,18 @@ const queryHistorySchema = new mongoose.Schema(
       enum: ["success", "failed"],
       default: "success",
     },
+
+    errorMessage: {
+      type: String,
+      default: "",
+      trim: true,
+    },
   },
   {
     timestamps: true,
   }
 );
+
+queryHistorySchema.index({ user: 1, createdAt: -1 });
 
 module.exports = mongoose.model("QueryHistory", queryHistorySchema);

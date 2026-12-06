@@ -1,7 +1,6 @@
-
 const { getDatabaseSchemaDetails } = require("../services/schemaService");
 
-const getSchema = async (req, res) => {
+const getSchema = async (req, res, next) => {
   try {
     const schema = await getDatabaseSchemaDetails();
 
@@ -10,12 +9,7 @@ const getSchema = async (req, res) => {
       data: schema,
     });
   } catch (error) {
-    console.error("Schema retrieval error:", error.message);
-
-    return res.status(500).json({
-      success: false,
-      message: "Failed to retrieve database schema",
-    });
+    return next(error);
   }
 };
 
