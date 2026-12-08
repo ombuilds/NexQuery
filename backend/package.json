@@ -11,7 +11,8 @@
     "test:validator": "node scripts/testValidator.js",
     "test:schema": "node scripts/testSchema.js",
     "test:gemini": "node scripts/testGemini.js",
-    "export:db": "node scripts/exportDatabase.js"
+    "export:db": "node scripts/exportDatabase.js",
+    "import:db": "node scripts/importDatabase.js"
   },
   "engines": {
     "node": ">=20"

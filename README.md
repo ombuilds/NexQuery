@@ -92,7 +92,7 @@ NexQuery/
 
 ## Prerequisites
 
-- Node.js 20.19+ (or 22.12+)
+- Node.js 22.14+
 - MySQL 8+
 - MongoDB 7+ (local or Atlas)
 - A Google Gemini API key from [Google AI Studio](https://aistudio.google.com/app/apikey)
@@ -185,6 +185,8 @@ Open `http://localhost:5173`, create an account, and ask a question such as:
 | `MYSQL_USER` | Yes | Database user (use a read-only user in production) |
 | `MYSQL_PASSWORD` | Yes | Database password |
 | `MYSQL_DATABASE` | Yes | `querycraft_demo` |
+| `MYSQL_SSL` | No | Set to `true` for hosted MySQL that requires TLS |
+| `MYSQL_SSL_CA` | No | Optional provider CA certificate (escape line breaks as `\n`) |
 | `MONGODB_URI` | Yes | MongoDB connection string |
 | `JWT_SECRET` | Yes | At least 32 characters |
 | `GEMINI_API_KEY` | Yes | Google Gemini API key |
@@ -288,6 +290,7 @@ Failed generations and failed validations are recorded in MongoDB with status `f
 | `npm run test:schema` | Print the live introspected schema |
 | `npm run test:gemini` | Generate SQL for a sample question |
 | `npm run export:db` | Regenerate `database/schema.sql` and `database/seed.sql` |
+| `npm run import:db` | Load `schema.sql` and `seed.sql` into the configured MySQL server |
 
 ### Frontend
 
