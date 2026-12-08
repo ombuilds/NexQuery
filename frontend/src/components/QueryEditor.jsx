@@ -75,18 +75,18 @@ export default function QueryEditor() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Query input */}
-      <div className="rounded-2xl border border-white/10 bg-[#111116] p-5 shadow-2xl shadow-black/20">
-        <div className="mb-4 flex items-center gap-2">
-          <Sparkles size={17} className="text-violet-400" />
+      <div className="panel p-5 transition-colors focus-within:border-primary/50">
+        <div className="mb-3 flex items-center gap-2">
+          <Sparkles size={15} className="text-primary" />
 
-          <span className="text-sm font-medium text-zinc-200">
+          <span className="text-[13px] font-medium text-ink">
             Ask your database
           </span>
 
-          <span className="ml-auto rounded-full border border-violet-400/20 bg-violet-500/10 px-2.5 py-1 text-[10px] text-violet-300">
-            AI POWERED
+          <span className="ml-auto rounded-full border border-hairline bg-surface-2 px-2 py-0.5 text-[9px] font-medium uppercase tracking-[0.12em] text-ink-tertiary">
+            AI powered
           </span>
         </div>
 
@@ -101,11 +101,11 @@ export default function QueryEditor() {
           placeholder="Ask anything about your data... e.g. Show the top 5 most expensive products"
           rows={4}
           disabled={loading}
-          className="w-full resize-none bg-transparent text-sm leading-7 text-white outline-none placeholder:text-zinc-600 disabled:opacity-50"
+          className="w-full resize-none bg-transparent text-[15px] leading-7 text-ink caret-primary outline-none placeholder:text-ink-tertiary disabled:opacity-50"
         />
 
-        <div className="flex flex-col gap-3 border-t border-white/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <span className="text-xs text-zinc-500">
+        <div className="mt-3 flex flex-col gap-3 border-t border-hairline pt-3 sm:flex-row sm:items-center sm:justify-between">
+          <span className="text-[11px] text-ink-tertiary">
             Natural language to SQL · Ctrl + Enter to run
           </span>
 
@@ -113,17 +113,17 @@ export default function QueryEditor() {
             type="button"
             onClick={handleGenerateQuery}
             disabled={!question.trim() || loading}
-            className="flex items-center justify-center gap-2 rounded-lg bg-violet-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-[12px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition hover:bg-primary-hover disabled:opacity-40"
           >
             {loading ? (
               <>
-                <LoaderCircle size={15} className="animate-spin" />
+                <LoaderCircle size={14} className="animate-spin" />
                 Generating...
               </>
             ) : (
               <>
                 Generate SQL
-                <ArrowUp size={15} />
+                <ArrowUp size={14} />
               </>
             )}
           </button>
@@ -132,67 +132,71 @@ export default function QueryEditor() {
 
       {/* Error message */}
       {error && (
-        <div className="flex items-start gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-400">
-          <AlertCircle size={18} className="mt-0.5 shrink-0" />
+        <div className="flex items-start gap-2.5 rounded-lg border border-danger/20 bg-danger/10 p-3.5 text-[12px] text-[#ff7b72]">
+          <AlertCircle size={16} className="mt-0.5 shrink-0" />
           <p>{error}</p>
         </div>
       )}
 
       {/* Query results */}
       {result && (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {/* Execution statistics */}
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-white/10 bg-[#111116] p-4">
-              <div className="flex items-center gap-2 text-xs text-zinc-500">
-                <Database size={15} className="text-violet-400" />
+            <div className="panel p-4">
+              <div className="flex items-center gap-2 text-[11px] text-ink-subtle">
+                <Database size={14} className="text-ink-tertiary" />
                 Rows returned
               </div>
-              <p className="mt-2 text-2xl font-semibold text-white">
+              <p className="mt-2 text-[22px] font-semibold tracking-[-0.02em] text-ink">
                 {result.rowCount}
               </p>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-[#111116] p-4">
-              <div className="flex items-center gap-2 text-xs text-zinc-500">
-                <Clock3 size={15} className="text-violet-400" />
+            <div className="panel p-4">
+              <div className="flex items-center gap-2 text-[11px] text-ink-subtle">
+                <Clock3 size={14} className="text-ink-tertiary" />
                 Execution time
               </div>
-              <p className="mt-2 text-2xl font-semibold text-white">
+              <p className="mt-2 text-[22px] font-semibold tracking-[-0.02em] text-ink">
                 {result.executionTimeMs} ms
               </p>
             </div>
           </div>
 
           {/* Generated SQL */}
-          <div className="overflow-hidden rounded-xl border border-white/10 bg-[#111116]">
-            <div className="flex items-center gap-2 border-b border-white/10 px-5 py-4">
-              <Code2 size={17} className="text-violet-400" />
-              <h3 className="text-sm font-medium">Generated SQL</h3>
+          <div className="panel overflow-hidden">
+            <div className="flex items-center gap-2 border-b border-hairline px-5 py-3.5">
+              <Code2 size={15} className="text-ink-tertiary" />
+              <h3 className="text-[13px] font-medium text-ink">
+                Generated SQL
+              </h3>
 
               <button
                 type="button"
                 onClick={handleCopySql}
-                className="ml-auto flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-zinc-400 transition hover:bg-white/5 hover:text-white"
+                className="ml-auto flex items-center gap-1.5 rounded-md border border-hairline bg-surface-1 px-2.5 py-1.5 text-[11px] text-ink-subtle transition hover:bg-surface-2 hover:text-ink"
               >
-                {copied ? <Check size={14} /> : <Copy size={14} />}
+                {copied ? <Check size={13} /> : <Copy size={13} />}
                 {copied ? "Copied" : "Copy"}
               </button>
             </div>
 
-            <pre className="overflow-x-auto p-5 text-sm leading-7 text-emerald-300">
+            <pre className="overflow-x-auto bg-canvas/60 p-5 font-mono text-[12px] leading-6 text-ink-muted">
               <code>{result.generatedSQL}</code>
             </pre>
           </div>
 
           {/* Dynamic results table */}
-          <div className="overflow-hidden rounded-xl border border-white/10 bg-[#111116]">
-            <div className="flex items-center gap-2 border-b border-white/10 px-5 py-4">
-              <Table2 size={17} className="text-violet-400" />
-              <h3 className="text-sm font-medium">Query results</h3>
+          <div className="panel overflow-hidden">
+            <div className="flex items-center gap-2 border-b border-hairline px-5 py-3.5">
+              <Table2 size={15} className="text-ink-tertiary" />
+              <h3 className="text-[13px] font-medium text-ink">
+                Query results
+              </h3>
 
               <div className="ml-auto flex items-center gap-3">
-                <span className="text-xs text-zinc-500">
+                <span className="text-[11px] text-ink-tertiary">
                   {result.rowCount} rows
                 </span>
 
@@ -200,9 +204,9 @@ export default function QueryEditor() {
                   <button
                     type="button"
                     onClick={handleExportCsv}
-                    className="flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-zinc-400 transition hover:bg-white/5 hover:text-white"
+                    className="flex items-center gap-1.5 rounded-md border border-hairline bg-surface-1 px-2.5 py-1.5 text-[11px] text-ink-subtle transition hover:bg-surface-2 hover:text-ink"
                   >
-                    <Download size={14} />
+                    <Download size={13} />
                     CSV
                   </button>
                 )}
@@ -211,13 +215,13 @@ export default function QueryEditor() {
 
             {result.results?.length > 0 ? (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="bg-white/[0.03] text-xs text-zinc-400">
+                <table className="w-full text-left text-[12.5px]">
+                  <thead className="bg-surface-2/70 text-[10px] uppercase tracking-[0.1em] text-ink-tertiary">
                     <tr>
                       {Object.keys(result.results[0]).map((column) => (
                         <th
                           key={column}
-                          className="whitespace-nowrap px-5 py-3 font-medium"
+                          className="whitespace-nowrap px-5 py-2.5 font-medium"
                         >
                           {column}
                         </th>
@@ -229,16 +233,18 @@ export default function QueryEditor() {
                     {result.results.map((row, rowIndex) => (
                       <tr
                         key={rowIndex}
-                        className="border-t border-white/5 transition hover:bg-white/[0.03]"
+                        className="border-t border-hairline transition hover:bg-surface-2/40"
                       >
                         {Object.keys(result.results[0]).map((column) => (
                           <td
                             key={column}
-                            className="whitespace-nowrap px-5 py-3 text-zinc-300"
+                            className="whitespace-nowrap px-5 py-2.5 tabular-nums text-ink-muted"
                           >
-                            {row[column] === null
-                              ? "NULL"
-                              : String(row[column])}
+                            {row[column] === null ? (
+                              <span className="text-ink-tertiary">NULL</span>
+                            ) : (
+                              String(row[column])
+                            )}
                           </td>
                         ))}
                       </tr>
@@ -247,7 +253,7 @@ export default function QueryEditor() {
                 </table>
               </div>
             ) : (
-              <p className="p-6 text-sm text-zinc-500">
+              <p className="p-6 text-[12px] text-ink-subtle">
                 Query executed successfully, but no records were found.
               </p>
             )}

@@ -9,7 +9,10 @@ import { useAuth } from "./context/auth-context";
 
 function LoadingScreen() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#09090b] text-sm text-zinc-400">
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-canvas text-[13px] text-ink-subtle">
+      <div className="h-px w-24 overflow-hidden rounded-full bg-hairline">
+        <div className="h-full w-1/2 animate-pulse rounded-full bg-primary" />
+      </div>
       Loading workspace...
     </div>
   );

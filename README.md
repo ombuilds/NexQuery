@@ -18,7 +18,7 @@ NexQuery is a full-stack AI analytics workspace. It turns natural-language quest
 - **Dashboard stats**: totals, success rate, average execution time, last 7 days
 - **JWT authentication** with protected routes and automatic 401 handling
 - **Request validation** with Zod and rate limiting on auth/query endpoints
-- **Responsive dark UI** built with React, Tailwind CSS, and Lucide icons
+- **Responsive dark UI** built with React, Tailwind CSS, and Lucide icons, using a Linear-inspired design system
 - **Tests and CI** for backend (Vitest + Supertest) and frontend (Vitest + Testing Library)
 
 ---

@@ -21,36 +21,33 @@ export default function Header({ onMenuClick }) {
   const avatarInitial = displayName.charAt(0).toUpperCase();
 
   return (
-    <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-white/10 bg-[#09090b]/95 px-4 backdrop-blur sm:px-6 lg:px-8">
-      <div className="flex min-w-0 items-center gap-3">
+    <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-hairline bg-canvas/85 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+      <div className="flex min-w-0 items-center gap-2.5">
         <button
           type="button"
           onClick={onMenuClick}
           aria-label="Open navigation"
-          className="rounded-lg p-2 text-zinc-400 transition hover:bg-white/5 hover:text-white lg:hidden"
+          className="rounded-md p-2 text-ink-subtle transition hover:bg-surface-1 hover:text-ink lg:hidden"
         >
-          <Menu size={19} />
+          <Menu size={18} />
         </button>
 
-        <div className="min-w-0">
-          <p className="truncate text-xs text-zinc-500">
-            {page.section} / {page.title}
-          </p>
-          <h2 className="mt-1 truncate text-sm font-medium text-white">
-            {page.title}
-          </h2>
-        </div>
+        <p className="truncate text-[11px] uppercase tracking-[0.14em] text-ink-tertiary">
+          {page.section}
+          <span className="px-1.5 text-ink-tertiary/60">/</span>
+          <span className="text-ink-muted">{page.title}</span>
+        </p>
       </div>
 
-      <div className="flex shrink-0 items-center gap-3">
-        <div className="hidden items-center gap-2 rounded-full border border-violet-400/20 bg-violet-500/10 px-3 py-1.5 text-[11px] text-violet-300 sm:flex">
-          <Sparkles size={13} />
+      <div className="flex shrink-0 items-center gap-2.5">
+        <div className="hidden items-center gap-1.5 rounded-full border border-hairline bg-surface-1 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-ink-subtle sm:flex">
+          <Sparkles size={12} className="text-primary" />
           AI powered
         </div>
 
         <div
           title={displayName}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-violet-400/30 bg-violet-500/20 text-xs font-semibold text-violet-300"
+          className="flex h-8 w-8 items-center justify-center rounded-full border border-hairline bg-surface-2 text-[11px] font-medium text-ink-muted"
         >
           {avatarInitial}
         </div>

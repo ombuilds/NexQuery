@@ -219,35 +219,39 @@ export default function QueryHistory() {
   return (
     <AppLayout>
       <div className="mb-8">
-        <div className="mb-2 flex items-center gap-2 text-violet-400">
-          <History size={17} />
-          <span className="text-sm">WORKSPACE / HISTORY</span>
+        <div className="mb-3 flex items-center gap-2 text-ink-tertiary">
+          <History size={14} />
+          <span className="text-[11px] font-medium uppercase tracking-[0.14em]">
+            Workspace / History
+          </span>
         </div>
 
-        <h1 className="text-3xl font-semibold">Query history</h1>
+        <h1 className="text-[34px] font-semibold leading-[1.08] tracking-[-0.04em] text-ink sm:text-[40px]">
+          Query history
+        </h1>
 
-        <p className="mt-3 text-sm text-zinc-500">
+        <p className="mt-3 max-w-xl text-[13px] leading-6 text-ink-subtle">
           View, search, rerun, and revisit your previous database
           queries.
         </p>
       </div>
 
-      <div className="mb-6 flex items-center justify-between rounded-xl border border-white/10 bg-[#111116] p-5">
+      <div className="panel mb-6 flex items-center justify-between p-5">
         <div>
-          <p className="text-xs text-zinc-500">Total queries</p>
-          <p className="mt-2 text-2xl font-semibold">
+          <p className="text-[11px] text-ink-subtle">Total queries</p>
+          <p className="mt-2 text-[26px] font-semibold tracking-[-0.02em] text-ink">
             {pagination?.totalQueries ?? 0}
           </p>
         </div>
 
-        <Database size={23} className="text-violet-400" />
+        <Database size={20} className="text-primary" />
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#111116]">
-        <div className="flex flex-col gap-4 border-b border-white/10 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="panel overflow-hidden">
+        <div className="flex flex-col gap-4 border-b border-hairline p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-semibold">All queries</h2>
-            <p className="mt-1 text-xs text-zinc-500">
+            <h2 className="text-[13px] font-medium text-ink">All queries</h2>
+            <p className="mt-1 text-[11px] text-ink-tertiary">
               Search by question or generated SQL
             </p>
           </div>
@@ -255,8 +259,8 @@ export default function QueryHistory() {
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <div className="relative">
               <Search
-                size={16}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500"
+                size={15}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-tertiary"
               />
 
               <input
@@ -265,7 +269,7 @@ export default function QueryHistory() {
                   setSearchInput(event.target.value)
                 }
                 placeholder="Search queries..."
-                className="w-full rounded-lg border border-white/10 bg-[#09090b] py-2 pl-9 pr-3 text-xs text-zinc-200 outline-none transition placeholder:text-zinc-600 focus:border-violet-500/50 sm:w-64"
+                className="w-full rounded-lg border border-hairline bg-canvas py-2 pl-9 pr-3 text-[12px] text-ink outline-none transition placeholder:text-ink-tertiary focus:border-primary/60 focus:ring-2 focus:ring-primary/20 sm:w-64"
               />
             </div>
 
@@ -273,35 +277,35 @@ export default function QueryHistory() {
               type="button"
               onClick={handleExport}
               disabled={history.length === 0}
-              className="flex items-center justify-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-xs text-zinc-400 transition hover:bg-white/5 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex items-center justify-center gap-1.5 rounded-lg border border-hairline bg-surface-1 px-3 py-2 text-[11px] text-ink-subtle transition hover:bg-surface-2 hover:text-ink disabled:opacity-40"
             >
-              <Download size={14} />
+              <Download size={13} />
               Export CSV
             </button>
           </div>
         </div>
 
         {actionError && (
-          <div className="flex items-start gap-3 border-b border-red-500/20 bg-red-500/10 p-4 text-sm text-red-400">
-            <AlertCircle size={17} className="mt-0.5 shrink-0" />
+          <div className="flex items-start gap-2.5 border-b border-danger/20 bg-danger/10 p-4 text-[12px] text-[#ff7b72]">
+            <AlertCircle size={16} className="mt-0.5 shrink-0" />
             <p>{actionError}</p>
             <button
               type="button"
               onClick={() => setActionError("")}
-              className="ml-auto text-red-300 hover:text-white"
+              className="ml-auto text-[#ff7b72] hover:text-ink"
               aria-label="Dismiss error"
             >
-              <X size={16} />
+              <X size={15} />
             </button>
           </div>
         )}
 
         {loading ? (
-          <div className="p-12 text-center text-sm text-zinc-500">
+          <div className="p-12 text-center text-[12px] text-ink-subtle">
             Loading query history...
           </div>
         ) : error ? (
-          <div className="p-12 text-center text-sm text-red-400">
+          <div className="p-12 text-center text-[12px] text-[#ff7b72]">
             {error}
             <button
               type="button"
@@ -309,7 +313,7 @@ export default function QueryHistory() {
                 setLoading(true);
                 setReloadToken((value) => value + 1);
               }}
-              className="ml-2 text-violet-400 hover:underline"
+              className="ml-2 text-primary-hover hover:underline"
             >
               Retry
             </button>
@@ -317,59 +321,59 @@ export default function QueryHistory() {
         ) : history.length === 0 ? (
           <div className="p-12 text-center">
             <History
-              size={30}
-              className="mx-auto mb-3 text-zinc-600"
+              size={28}
+              className="mx-auto mb-3 text-ink-tertiary"
             />
-            <p className="text-sm text-zinc-400">
+            <p className="text-[12px] text-ink-muted">
               {search
                 ? "No queries match your search."
                 : "No queries found."}
             </p>
-            <p className="mt-1 text-xs text-zinc-600">
+            <p className="mt-1 text-[11px] text-ink-tertiary">
               Your executed queries will appear here.
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-white/5">
+          <div className="divide-y divide-hairline">
             {history.map((item) => (
               <button
                 key={item._id}
                 type="button"
                 onClick={() => openQuery(item)}
-                className="flex w-full flex-col gap-3 p-5 text-left transition hover:bg-white/[0.03] sm:flex-row sm:items-center sm:justify-between"
+                className="flex w-full flex-col gap-3 p-5 text-left transition hover:bg-surface-2/60 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-zinc-200">
+                  <p className="truncate text-[13px] font-medium text-ink">
                     {item.question}
                   </p>
 
-                  <p className="mt-2 text-xs text-zinc-500">
+                  <p className="mt-2 text-[11px] text-ink-tertiary">
                     {new Date(item.createdAt).toLocaleString()}
                   </p>
                 </div>
 
                 <div className="flex shrink-0 flex-wrap items-center gap-4">
-                  <span className="flex items-center gap-1.5 text-xs text-zinc-400">
-                    <Database size={14} />
+                  <span className="flex items-center gap-1.5 text-[11px] text-ink-subtle">
+                    <Database size={13} className="text-ink-tertiary" />
                     {item.rowCount} rows
                   </span>
 
-                  <span className="flex items-center gap-1.5 text-xs text-zinc-400">
-                    <Clock3 size={14} />
+                  <span className="flex items-center gap-1.5 text-[11px] text-ink-subtle">
+                    <Clock3 size={13} className="text-ink-tertiary" />
                     {item.executionTimeMs} ms
                   </span>
 
                   <span
-                    className={`flex items-center gap-1.5 text-xs ${
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-medium ${
                       item.status === "success"
-                        ? "text-emerald-400"
-                        : "text-red-400"
+                        ? "border-success/20 bg-success/10 text-[#5fd47a]"
+                        : "border-danger/20 bg-danger/10 text-[#ff7b72]"
                     }`}
                   >
                     {item.status === "success" ? (
-                      <CheckCircle2 size={14} />
+                      <CheckCircle2 size={11} />
                     ) : (
-                      <AlertCircle size={14} />
+                      <AlertCircle size={11} />
                     )}
                     {item.status}
                   </span>
@@ -380,8 +384,8 @@ export default function QueryHistory() {
         )}
 
         {pagination && pagination.totalPages > 0 && (
-          <div className="flex items-center justify-between border-t border-white/10 p-5">
-            <p className="text-xs text-zinc-500">
+          <div className="flex items-center justify-between border-t border-hairline p-4">
+            <p className="text-[11px] text-ink-tertiary">
               Page {pagination.currentPage} of{" "}
               {pagination.totalPages}
             </p>
@@ -391,20 +395,20 @@ export default function QueryHistory() {
                 type="button"
                 disabled={!pagination.hasPreviousPage || loading}
                 onClick={() => goToPage(page - 1)}
-                className="rounded-lg border border-white/10 p-2 text-zinc-400 hover:bg-white/5 disabled:opacity-30"
+                className="rounded-md border border-hairline bg-surface-1 p-1.5 text-ink-subtle transition hover:bg-surface-2 hover:text-ink disabled:opacity-30"
                 aria-label="Previous page"
               >
-                <ChevronLeft size={17} />
+                <ChevronLeft size={16} />
               </button>
 
               <button
                 type="button"
                 disabled={!pagination.hasNextPage || loading}
                 onClick={() => goToPage(page + 1)}
-                className="rounded-lg border border-white/10 p-2 text-zinc-400 hover:bg-white/5 disabled:opacity-30"
+                className="rounded-md border border-hairline bg-surface-1 p-1.5 text-ink-subtle transition hover:bg-surface-2 hover:text-ink disabled:opacity-30"
                 aria-label="Next page"
               >
-                <ChevronRight size={17} />
+                <ChevronRight size={16} />
               </button>
             </div>
           </div>
@@ -414,86 +418,88 @@ export default function QueryHistory() {
       {/* Query details modal */}
       {selectedQuery && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
           onClick={closeModal}
         >
           <div
-            className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/10 bg-[#111116]"
+            className="panel panel-raised max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.6)]"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-white/10 p-5">
+            <div className="flex items-center justify-between border-b border-hairline p-5">
               <div className="flex items-center gap-2">
-                <Code2 size={18} className="text-violet-400" />
-                <h3 className="font-semibold">Query details</h3>
+                <Code2 size={16} className="text-primary" />
+                <h3 className="text-[13px] font-medium text-ink">
+                  Query details
+                </h3>
               </div>
 
               <button
                 type="button"
                 onClick={closeModal}
-                className="text-zinc-500 hover:text-white"
+                className="text-ink-subtle transition hover:text-ink"
                 aria-label="Close query details"
               >
-                <X size={19} />
+                <X size={18} />
               </button>
             </div>
 
             <div className="space-y-5 p-5">
               <div>
-                <p className="mb-2 text-xs text-zinc-500">
-                  QUESTION
+                <p className="mb-2 text-[10px] font-medium uppercase tracking-[0.12em] text-ink-tertiary">
+                  Question
                 </p>
-                <p className="text-sm text-zinc-200">
+                <p className="text-[13px] leading-6 text-ink-muted">
                   {selectedQuery.question}
                 </p>
               </div>
 
               <div>
                 <div className="mb-2 flex items-center justify-between">
-                  <p className="text-xs text-zinc-500">
-                    GENERATED SQL
+                  <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-ink-tertiary">
+                    Generated SQL
                   </p>
 
                   <button
                     type="button"
                     onClick={handleCopySql}
-                    className="flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-zinc-400 transition hover:bg-white/5 hover:text-white"
+                    className="flex items-center gap-1.5 rounded-md border border-hairline bg-surface-1 px-2.5 py-1.5 text-[11px] text-ink-subtle transition hover:bg-surface-3 hover:text-ink"
                   >
-                    {copied ? <Check size={14} /> : <Copy size={14} />}
+                    {copied ? <Check size={13} /> : <Copy size={13} />}
                     {copied ? "Copied" : "Copy SQL"}
                   </button>
                 </div>
 
-                <pre className="overflow-x-auto rounded-xl bg-[#09090b] p-4 text-sm leading-6 text-emerald-300">
+                <pre className="overflow-x-auto rounded-lg border border-hairline bg-canvas p-4 font-mono text-[12px] leading-6 text-ink-muted">
                   <code>{selectedQuery.generatedSQL || "No SQL was generated."}</code>
                 </pre>
               </div>
 
               {selectedQuery.errorMessage && (
-                <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-400">
+                <div className="rounded-lg border border-danger/20 bg-danger/10 p-3.5 text-[12px] text-[#ff7b72]">
                   {selectedQuery.errorMessage}
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="rounded-xl bg-white/[0.04] p-4">
-                  <p className="text-xs text-zinc-500">Rows returned</p>
-                  <p className="mt-2 text-xl font-semibold">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-lg border border-hairline bg-surface-1 p-4">
+                  <p className="text-[11px] text-ink-subtle">Rows returned</p>
+                  <p className="mt-2 text-[20px] font-semibold tracking-[-0.02em] text-ink">
                     {selectedQuery.rowCount}
                   </p>
                 </div>
 
-                <div className="rounded-xl bg-white/[0.04] p-4">
-                  <p className="text-xs text-zinc-500">
+                <div className="rounded-lg border border-hairline bg-surface-1 p-4">
+                  <p className="text-[11px] text-ink-subtle">
                     Execution time
                   </p>
-                  <p className="mt-2 text-xl font-semibold">
+                  <p className="mt-2 text-[20px] font-semibold tracking-[-0.02em] text-ink">
                     {selectedQuery.executionTimeMs} ms
                   </p>
                 </div>
               </div>
 
-              <div className="flex flex-col gap-2 border-t border-white/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-xs text-zinc-500">
+              <div className="flex flex-col gap-2 border-t border-hairline pt-4 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-[11px] text-ink-tertiary">
                   Executed:{" "}
                   {new Date(selectedQuery.createdAt).toLocaleString()}
                 </p>
@@ -502,18 +508,18 @@ export default function QueryHistory() {
                   <button
                     type="button"
                     onClick={handleRerun}
-                    className="flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-xs text-zinc-300 transition hover:bg-white/5 hover:text-white"
+                    className="flex items-center gap-1.5 rounded-lg border border-hairline bg-surface-1 px-3 py-2 text-[11px] text-ink-muted transition hover:bg-surface-3 hover:text-ink"
                   >
-                    <RotateCcw size={14} />
+                    <RotateCcw size={13} />
                     Rerun
                   </button>
 
                   <button
                     type="button"
                     onClick={handleDelete}
-                    className="flex items-center gap-1.5 rounded-lg border border-red-500/20 px-3 py-2 text-xs text-red-400 transition hover:bg-red-500/10"
+                    className="flex items-center gap-1.5 rounded-lg border border-danger/20 px-3 py-2 text-[11px] text-[#ff7b72] transition hover:bg-danger/10"
                   >
-                    <Trash2 size={14} />
+                    <Trash2 size={13} />
                     Delete
                   </button>
                 </div>

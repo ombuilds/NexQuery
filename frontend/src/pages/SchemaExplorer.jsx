@@ -105,25 +105,29 @@ export default function SchemaExplorer() {
   return (
     <AppLayout>
       <div className="mb-8">
-        <div className="mb-2 flex items-center gap-2 text-violet-400">
-          <Database size={17} />
-          <span className="text-sm">WORKSPACE / DATABASE</span>
+        <div className="mb-3 flex items-center gap-2 text-ink-tertiary">
+          <Database size={14} />
+          <span className="text-[11px] font-medium uppercase tracking-[0.14em]">
+            Workspace / Database
+          </span>
         </div>
 
-        <h1 className="text-3xl font-semibold">Database schema</h1>
+        <h1 className="text-[34px] font-semibold leading-[1.08] tracking-[-0.04em] text-ink sm:text-[40px]">
+          Database schema
+        </h1>
 
-        <p className="mt-3 text-sm text-zinc-500">
+        <p className="mt-3 max-w-xl text-[13px] leading-6 text-ink-subtle">
           Explore the tables, columns, keys, and relationships that
           NexQuery can safely query.
         </p>
       </div>
 
       {loading ? (
-        <div className="rounded-2xl border border-white/10 bg-[#111116] p-12 text-center text-sm text-zinc-500">
+        <div className="panel p-12 text-center text-[12px] text-ink-subtle">
           Loading database schema...
         </div>
       ) : error ? (
-        <div className="rounded-2xl border border-red-500/20 bg-red-500/10 p-8 text-center text-sm text-red-400">
+        <div className="rounded-lg border border-danger/20 bg-danger/10 p-8 text-center text-[12px] text-[#ff7b72]">
           {error}
           <button
             type="button"
@@ -131,129 +135,129 @@ export default function SchemaExplorer() {
               setLoading(true);
               setReloadToken((value) => value + 1);
             }}
-            className="ml-2 text-violet-400 hover:underline"
+            className="ml-2 text-primary-hover hover:underline"
           >
             Retry
           </button>
         </div>
       ) : schema ? (
-        <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-white/10 bg-[#111116] p-5">
+        <div className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="panel p-5">
               <div className="flex items-center justify-between">
-                <p className="text-xs text-zinc-500">Tables</p>
-                <Table2 size={17} className="text-violet-400" />
+                <p className="text-[12px] text-ink-subtle">Tables</p>
+                <Table2 size={16} className="text-ink-tertiary" />
               </div>
-              <p className="mt-3 text-2xl font-semibold">
+              <p className="mt-3 text-[26px] font-semibold tracking-[-0.02em] text-ink">
                 {schema.totalTables}
               </p>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-[#111116] p-5">
+            <div className="panel p-5">
               <div className="flex items-center justify-between">
-                <p className="text-xs text-zinc-500">Columns</p>
-                <KeyRound size={17} className="text-violet-400" />
+                <p className="text-[12px] text-ink-subtle">Columns</p>
+                <KeyRound size={16} className="text-ink-tertiary" />
               </div>
-              <p className="mt-3 text-2xl font-semibold">
+              <p className="mt-3 text-[26px] font-semibold tracking-[-0.02em] text-ink">
                 {schema.totalColumns}
               </p>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-[#111116] p-5">
+            <div className="panel p-5">
               <div className="flex items-center justify-between">
-                <p className="text-xs text-zinc-500">Relationships</p>
-                <Link2 size={17} className="text-violet-400" />
+                <p className="text-[12px] text-ink-subtle">Relationships</p>
+                <Link2 size={16} className="text-ink-tertiary" />
               </div>
-              <p className="mt-3 text-2xl font-semibold">
+              <p className="mt-3 text-[26px] font-semibold tracking-[-0.02em] text-ink">
                 {schema.relationships.length}
               </p>
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 rounded-xl border border-white/10 bg-[#111116] p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="panel flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-sm font-medium text-zinc-200">
+              <p className="text-[13px] font-medium text-ink">
                 {schema.database}
               </p>
-              <p className="mt-1 text-xs text-zinc-500">
+              <p className="mt-1 text-[11px] text-ink-tertiary">
                 Read-only demo database
               </p>
             </div>
 
             <div className="relative">
               <Search
-                size={16}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500"
+                size={15}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-tertiary"
               />
 
               <input
                 value={filter}
                 onChange={(event) => setFilter(event.target.value)}
                 placeholder="Find a table or column..."
-                className="w-full rounded-lg border border-white/10 bg-[#09090b] py-2 pl-9 pr-3 text-xs text-zinc-200 outline-none transition placeholder:text-zinc-600 focus:border-violet-500/50 sm:w-72"
+                className="w-full rounded-lg border border-hairline bg-canvas py-2 pl-9 pr-3 text-[12px] text-ink outline-none transition placeholder:text-ink-tertiary focus:border-primary/60 focus:ring-2 focus:ring-primary/20 sm:w-72"
               />
             </div>
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-3 lg:grid-cols-2">
             {filteredTables.map((table) => (
               <div
                 key={table.tableName}
-                className="overflow-hidden rounded-xl border border-white/10 bg-[#111116]"
+                className="panel overflow-hidden"
               >
-                <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+                <div className="flex items-center justify-between border-b border-hairline px-5 py-3.5">
                   <div className="flex items-center gap-2">
-                    <Table2 size={16} className="text-violet-400" />
-                    <h2 className="text-sm font-semibold">
+                    <Table2 size={15} className="text-primary" />
+                    <h2 className="font-mono text-[12.5px] font-medium text-ink">
                       {table.tableName}
                     </h2>
                   </div>
 
-                  <span className="text-xs text-zinc-500">
+                  <span className="text-[11px] text-ink-tertiary">
                     {table.columns.length} columns
                   </span>
                 </div>
 
-                <div className="divide-y divide-white/5">
+                <div className="divide-y divide-hairline">
                   {table.columns.map((column) => (
                     <div
                       key={column.name}
-                      className="flex flex-col gap-2 px-5 py-3 sm:flex-row sm:items-center sm:justify-between"
+                      className="flex flex-col gap-2 px-5 py-2.5 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="truncate text-sm text-zinc-200">
+                          <p className="truncate font-mono text-[12px] text-ink-muted">
                             {column.name}
                           </p>
 
                           {column.key === "PRI" && (
-                            <span className="rounded-full bg-violet-500/10 px-2 py-0.5 text-[10px] text-violet-300">
+                            <span className="rounded border border-primary/25 bg-primary/10 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-[0.08em] text-primary-hover">
                               PK
                             </span>
                           )}
 
                           {column.key === "UNI" && (
-                            <span className="rounded-full bg-sky-500/10 px-2 py-0.5 text-[10px] text-sky-300">
-                              UNIQUE
+                            <span className="rounded border border-hairline bg-surface-2 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-[0.08em] text-ink-subtle">
+                              Unique
                             </span>
                           )}
 
                           {column.nullable && (
-                            <span className="rounded-full bg-white/5 px-2 py-0.5 text-[10px] text-zinc-400">
-                              NULLABLE
+                            <span className="rounded border border-hairline bg-surface-2 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-[0.08em] text-ink-tertiary">
+                              Nullable
                             </span>
                           )}
                         </div>
 
                         {column.defaultValue !== null &&
                           column.defaultValue !== undefined && (
-                            <p className="mt-1 truncate text-[11px] text-zinc-600">
+                            <p className="mt-1 truncate text-[10px] text-ink-tertiary">
                               default: {String(column.defaultValue)}
                             </p>
                           )}
                       </div>
 
-                      <span className="shrink-0 rounded-lg bg-white/[0.03] px-2 py-1 font-mono text-[11px] text-zinc-400">
+                      <span className="shrink-0 rounded-md border border-hairline bg-surface-2 px-2 py-0.5 font-mono text-[10px] text-ink-subtle">
                         {column.type}
                       </span>
                     </div>
@@ -264,33 +268,35 @@ export default function SchemaExplorer() {
           </div>
 
           {filteredTables.length === 0 && (
-            <div className="rounded-xl border border-white/10 bg-[#111116] p-10 text-center text-sm text-zinc-500">
+            <div className="panel p-10 text-center text-[12px] text-ink-subtle">
               No tables or columns match “{filter}”.
             </div>
           )}
 
-          <div className="rounded-xl border border-white/10 bg-[#111116] p-5">
+          <div className="panel p-5">
             <div className="mb-4 flex items-center gap-2">
-              <Link2 size={17} className="text-violet-400" />
-              <h2 className="text-sm font-semibold">Relationships</h2>
+              <Link2 size={15} className="text-primary" />
+              <h2 className="text-[13px] font-medium text-ink">
+                Relationships
+              </h2>
             </div>
 
             {filteredRelationships.length === 0 ? (
-              <p className="text-sm text-zinc-500">
+              <p className="text-[12px] text-ink-subtle">
                 No relationships match your search.
               </p>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 {filteredRelationships.map((relationship) => (
                   <div
                     key={`${relationship.fromTable}.${relationship.fromColumn}-${relationship.toTable}.${relationship.toColumn}`}
-                    className="flex flex-col gap-1 rounded-lg bg-white/[0.02] px-4 py-3 text-xs text-zinc-400 sm:flex-row sm:items-center sm:gap-2"
+                    className="flex flex-col gap-1 rounded-md border border-hairline bg-surface-2/60 px-4 py-2.5 text-[11px] text-ink-subtle sm:flex-row sm:items-center sm:gap-2"
                   >
-                    <span className="font-mono text-zinc-300">
+                    <span className="font-mono text-ink-muted">
                       {relationship.fromTable}.{relationship.fromColumn}
                     </span>
-                    <span className="text-zinc-600">→</span>
-                    <span className="font-mono text-zinc-300">
+                    <span className="text-ink-tertiary">→</span>
+                    <span className="font-mono text-ink-muted">
                       {relationship.toTable}.{relationship.toColumn}
                     </span>
                   </div>
