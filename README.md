@@ -1,5 +1,7 @@
 # NexQuery
 
+🚀 Live Demo: https://nexquery-alpha.vercel.app
+
 **Ask your database a question in plain English. Get a safe SQL query and results back.**
 
 NexQuery is a full-stack AI analytics workspace. It turns natural-language questions into read-only MySQL queries, validates every query before execution, and stores a searchable history of what ran.
