@@ -1,12 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import {
-  ArrowRight,
-  Lock,
-  Mail,
-  Sparkles,
-  User,
-} from "lucide-react";
+import { Lock, Mail, User } from "lucide-react";
 
 import api from "../services/api";
 
@@ -57,12 +51,12 @@ export default function Signup() {
     <div className="flex min-h-screen items-center justify-center bg-canvas px-4 text-ink">
       <div className="w-full max-w-[400px]">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-xl border border-hairline bg-surface-1 text-primary">
-            <Sparkles size={19} />
+          <div className="mx-auto mb-4 flex h-9 w-9 items-center justify-center rounded-md bg-primary text-[14px] font-semibold text-white">
+            N
           </div>
 
           <h1 className="text-[22px] font-semibold tracking-[-0.03em]">
-            Nex<span className="text-primary">Query</span>
+            NexQuery
           </h1>
 
           <p className="mt-2 text-[12.5px] text-ink-subtle">
@@ -147,10 +141,9 @@ export default function Signup() {
           <button
             type="submit"
             disabled={loading}
-            className="mt-6 flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary py-2.5 text-[13px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition hover:bg-primary-hover disabled:opacity-40"
+            className="mt-6 flex w-full items-center justify-center rounded-md bg-primary py-2.5 text-[13px] font-medium text-white transition hover:bg-primary-hover disabled:opacity-40"
           >
             {loading ? "Creating account..." : "Create account"}
-            {!loading && <ArrowRight size={15} />}
           </button>
 
           <p className="mt-5 text-center text-[12px] text-ink-subtle">
@@ -165,7 +158,7 @@ export default function Signup() {
         </form>
 
         <p className="mt-6 text-center text-[11px] text-ink-tertiary">
-          Powered by NexQuery AI
+          Read-only SQL. Your database is never modified.
         </p>
       </div>
     </div>

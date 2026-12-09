@@ -5,9 +5,7 @@ import {
   History,
   LayoutDashboard,
   LogOut,
-  MessageSquare,
   Plus,
-  Sparkles,
 } from "lucide-react";
 
 import api from "../services/api";
@@ -93,33 +91,30 @@ export default function Sidebar({ open = false, onClose }) {
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        {/* Logo */}
         <button
           type="button"
           onClick={() => goTo("/")}
-          className="mb-8 flex items-center gap-2.5 px-2 text-left"
+          className="mb-6 flex items-center gap-2.5 px-1.5 text-left"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-hairline bg-surface-1 text-primary">
-            <Sparkles size={16} />
+          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-[12px] font-semibold text-white">
+            N
           </span>
 
-          <span className="text-[15px] font-semibold tracking-[-0.02em] text-ink">
-            Nex<span className="text-primary">Query</span>
+          <span className="text-[14px] font-semibold tracking-[-0.02em] text-ink">
+            NexQuery
           </span>
         </button>
 
-        {/* New Query */}
         <button
           type="button"
           onClick={() => goTo("/")}
-          className="mb-7 flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3.5 py-2.5 text-[13px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition hover:bg-primary-hover"
+          className="mb-6 flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-[12.5px] font-medium text-white transition hover:bg-primary-hover"
         >
-          <Plus size={15} />
+          <Plus size={14} />
           New query
         </button>
 
-        {/* Workspace */}
-        <p className="mb-2 px-2 text-[10px] font-medium uppercase tracking-[0.14em] text-ink-tertiary">
+        <p className="mb-1.5 px-2 text-[11px] text-ink-tertiary">
           Workspace
         </p>
 
@@ -133,14 +128,14 @@ export default function Sidebar({ open = false, onClose }) {
                 key={item.path}
                 type="button"
                 onClick={() => goTo(item.path)}
-                className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] transition ${
+                className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[12.5px] transition ${
                   isActive
                     ? "bg-surface-2 text-ink"
                     : "text-ink-subtle hover:bg-surface-1 hover:text-ink"
                 }`}
               >
                 <Icon
-                  size={16}
+                  size={15}
                   className={isActive ? "text-primary" : "text-ink-tertiary"}
                 />
                 {item.label}
@@ -149,14 +144,11 @@ export default function Sidebar({ open = false, onClose }) {
           })}
         </nav>
 
-        {/* Recent Queries */}
-        <div className="mt-8 flex items-center justify-between px-2">
-          <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-ink-tertiary">
-            Recent queries
-          </p>
-        </div>
+        <p className="mb-1.5 mt-6 px-2 text-[11px] text-ink-tertiary">
+          Recent
+        </p>
 
-        <div className="mt-2 min-h-0 flex-1 space-y-0.5 overflow-y-auto">
+        <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto">
           {loading ? (
             <p className="px-2 py-2 text-[11px] text-ink-tertiary">
               Loading history...
@@ -172,46 +164,41 @@ export default function Sidebar({ open = false, onClose }) {
                 type="button"
                 title={item.question}
                 onClick={() => goTo(`/history?queryId=${item._id}`)}
-                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[12px] text-ink-subtle transition hover:bg-surface-1 hover:text-ink"
+                className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[12px] text-ink-subtle transition hover:bg-surface-1 hover:text-ink"
               >
-                <MessageSquare
-                  size={13}
-                  className="shrink-0 text-ink-tertiary"
-                />
-
+                <span className="h-1 w-1 shrink-0 rounded-full bg-hairline-tertiary" />
                 <span className="truncate">{item.question}</span>
               </button>
             ))
           )}
         </div>
 
-        {/* Bottom Section */}
         <div className="mt-auto border-t border-hairline pt-3">
-          <div className="flex min-w-0 items-center gap-2.5 rounded-lg border border-hairline bg-surface-1 p-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-hairline bg-surface-2 text-[11px] font-medium text-ink-muted">
+          <div className="flex items-center gap-2.5 px-1.5 py-1.5">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[10.5px] font-medium text-ink-muted">
               {avatarInitial}
             </div>
 
             <div className="min-w-0">
-              <p className="truncate text-[12.5px] font-medium text-ink">
+              <p className="truncate text-[12px] font-medium text-ink">
                 {userName}
               </p>
 
-              <p className="truncate text-[11px] text-ink-tertiary">
+              <p className="truncate text-[10.5px] text-ink-tertiary">
                 {userEmail}
               </p>
             </div>
-          </div>
 
-          {/* Logout */}
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="mt-2 flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12.5px] text-ink-subtle transition hover:bg-danger/10 hover:text-[#ff7b72]"
-          >
-            <LogOut size={16} />
-            Logout
-          </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              aria-label="Sign out"
+              title="Sign out"
+              className="ml-auto rounded-md p-1.5 text-ink-tertiary transition hover:bg-surface-1 hover:text-ink"
+            >
+              <LogOut size={15} />
+            </button>
+          </div>
         </div>
       </aside>
     </>

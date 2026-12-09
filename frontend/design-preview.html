@@ -1,0 +1,1543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NexQuery — Three Directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Azeret+Mono:wght@400;500&family=Chivo:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; }
+
+  body {
+    background: #191a1d;
+    color: #f2f3f1;
+    font-family: "Archivo", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 40px clamp(20px, 3.4vw, 44px) 56px;
+  }
+
+  .page-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid #313338;
+    margin-bottom: 30px;
+  }
+
+  .page-head h1 {
+    margin: 0 0 8px;
+    font-family: "Archivo", sans-serif;
+    font-size: 34px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  .page-head p {
+    margin: 0;
+    max-width: 680px;
+    color: #a5a8ad;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .page-meta {
+    display: flex;
+    gap: 18px;
+    flex-shrink: 0;
+    color: #7f838a;
+    font-size: 11px;
+    font-family: "IBM Plex Mono", monospace;
+    white-space: nowrap;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(14px, 2vw, 26px);
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .col-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 14px;
+    min-height: 78px;
+  }
+
+  .letter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    border: 1px solid #3d4046;
+    border-radius: 50%;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    color: #b9bdc4;
+  }
+
+  .col-head h2 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .col-head p {
+    margin: 0;
+    color: #969aa1;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .mock {
+    position: relative;
+    height: 600px;
+    overflow: hidden;
+    container-type: inline-size;
+  }
+
+  .col-foot {
+    padding-top: 14px;
+    margin-top: 14px;
+    border-top: 1px solid #313338;
+  }
+
+  .swatches {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .swatches i {
+    display: block;
+    width: 22px;
+    height: 22px;
+    border-radius: 3px;
+    border: 1px solid rgb(255 255 255 / 0.14);
+  }
+
+  .type-line {
+    margin: 0 0 4px;
+    color: #a9adb4;
+    font-size: 11px;
+    font-family: "IBM Plex Mono", monospace;
+  }
+
+  .tradeoff {
+    margin: 0;
+    color: #7e8289;
+    font-size: 11.5px;
+    line-height: 1.5;
+  }
+
+  .tradeoff strong {
+    color: #c3c6cb;
+    font-weight: 500;
+  }
+
+  /* ============================= A. QUERY LEDGER ============================= */
+
+  .a-shell {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    height: 100%;
+    background: #f2f3ec;
+    color: #1b2420;
+    font-family: "Archivo", sans-serif;
+  }
+
+  .a-rail {
+    display: flex;
+    flex-direction: column;
+    padding: 14px 10px;
+    background: #e9ebe2;
+    border-right: 1px solid #c9cec2;
+  }
+
+  .a-brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 2px;
+    font-family: "Newsreader", serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .a-mark {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #26465e;
+  }
+
+  .a-rail-label {
+    margin: 24px 2px 7px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #68736b;
+  }
+
+  .a-tables {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .a-tables li {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 2px;
+    font-size: 10.5px;
+    color: #4c5750;
+    border-bottom: 1px solid transparent;
+  }
+
+  .a-tables li.active {
+    color: #1b2420;
+    font-weight: 600;
+    border-bottom-color: #b9c0b0;
+  }
+
+  .a-tglyph {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border: 1px solid #8d988b;
+    border-radius: 1px;
+  }
+
+  .a-tables li.active .a-tglyph {
+    background: #26465e;
+    border-color: #26465e;
+  }
+
+  .a-rail-foot {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid #c9cec2;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 8.5px;
+    line-height: 1.6;
+    color: #68736b;
+  }
+
+  .a-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .a-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid #c9cec2;
+    font-size: 10px;
+    color: #68736b;
+  }
+
+  .a-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 21px;
+    height: 21px;
+    border: 1px solid #b9c0b0;
+    border-radius: 50%;
+    font-size: 8.5px;
+    font-weight: 600;
+    color: #4c5750;
+  }
+
+  .a-body {
+    padding: 18px 18px 0;
+  }
+
+  .a-lead {
+    margin: 0 0 8px;
+    font-size: 10.5px;
+    color: #68736b;
+  }
+
+  .a-question {
+    display: flex;
+    align-items: center;
+    padding-bottom: 11px;
+    border-bottom: 2px solid #1b2420;
+    font-family: "Newsreader", serif;
+    font-size: 23px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+  }
+
+  .a-caret {
+    width: 1px;
+    height: 21px;
+    margin-left: 3px;
+    background: #8e3124;
+  }
+
+  .a-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 11px 0 18px;
+  }
+
+  .a-actions span {
+    font-size: 9.5px;
+    line-height: 1.4;
+    color: #68736b;
+  }
+
+  .a-btn {
+    flex-shrink: 0;
+    padding: 7px 11px;
+    border: 0;
+    border-radius: 2px;
+    background: #26465e;
+    color: #f7f8f2;
+    font-family: "Archivo", sans-serif;
+    font-size: 10.5px;
+    font-weight: 600;
+  }
+
+  .a-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #4c5750;
+  }
+
+  .a-ok {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 8.5px;
+    font-weight: 400;
+    color: #3e6b4f;
+  }
+
+  .a-ok::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #3e6b4f;
+  }
+
+  .a-sql {
+    margin-bottom: 20px;
+  }
+
+  .a-sql pre {
+    margin: 0;
+    padding: 11px 12px;
+    border: 1px solid #c9cec2;
+    background: #f7f8f1;
+    overflow: hidden;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 9.5px;
+    line-height: 1.75;
+    color: #33403a;
+  }
+
+  .a-kw { color: #26465e; font-weight: 500; }
+  .a-str { color: #3e6b4f; }
+  .a-num { color: #8e3124; }
+
+  .a-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10.5px;
+  }
+
+  .a-table th {
+    padding: 0 0 6px;
+    border-bottom: 1px solid #aeb6a6;
+    text-align: left;
+    font-size: 9px;
+    font-weight: 600;
+    color: #68736b;
+  }
+
+  .a-table th.num,
+  .a-table td.num {
+    text-align: right;
+  }
+
+  .a-table td {
+    padding: 5px 0;
+    border-bottom: 1px solid #dde1d5;
+  }
+
+  .a-table tbody tr:nth-child(even) {
+    background: #e7edde;
+  }
+
+  .a-table tbody tr:nth-child(even) td:first-child {
+    padding-left: 6px;
+  }
+
+  .a-table tbody tr:nth-child(even) td:last-child {
+    padding-right: 6px;
+  }
+
+  .a-table td.num {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 9.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .a-meta {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 8.5px;
+    font-weight: 400;
+    color: #68736b;
+  }
+
+  /* ============================ B. INSTRUMENT PANEL ============================ */
+
+  .b-shell {
+    display: flex;
+    height: 100%;
+    background: #0c1417;
+    color: #e6eeea;
+    font-family: "Chivo", sans-serif;
+  }
+
+  .b-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 52px;
+    flex-shrink: 0;
+    padding: 13px 0;
+    background: #0a1013;
+    border-right: 1px solid #23363c;
+  }
+
+  .b-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    margin-bottom: 14px;
+    border: 1px solid #335056;
+    border-radius: 3px;
+    color: #59b4ae;
+  }
+
+  .b-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 3px;
+    color: #73918f;
+  }
+
+  .b-icon.active {
+    background: #162a2e;
+    color: #59b4ae;
+    box-shadow: inset 2px 0 0 #59b4ae;
+  }
+
+  .b-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 25px;
+    height: 25px;
+    margin-top: auto;
+    border: 1px solid #335056;
+    border-radius: 50%;
+    font-size: 8px;
+    color: #9db6b2;
+  }
+
+  .b-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .b-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 16px;
+    border-bottom: 1px solid #23363c;
+    font-size: 10px;
+    color: #93a7a4;
+  }
+
+  .b-crumb span {
+    color: #4f6b6b;
+  }
+
+  .b-status {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: "Azeret Mono", monospace;
+    font-size: 8px;
+    color: #9db6b2;
+    white-space: nowrap;
+  }
+
+  .b-status i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #59b4ae;
+    box-shadow: 0 0 6px rgb(89 180 174 / 0.7);
+  }
+
+  .b-status span {
+    color: #5e7b79;
+  }
+
+  .b-body {
+    padding: 16px 16px 0;
+  }
+
+  .b-question-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 9.5px;
+    color: #93a7a4;
+  }
+
+  .b-model {
+    font-family: "Azeret Mono", monospace;
+    font-size: 8px;
+    color: #5e7b79;
+  }
+
+  .b-question {
+    padding: 10px 12px;
+    border: 1px solid #335056;
+    border-left: 2px solid #d9a24a;
+    border-radius: 2px;
+    background: #111c21;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    color: #e6eeea;
+  }
+
+  .b-runrow {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 9px 0 16px;
+  }
+
+  .b-run {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 2px;
+    background: #59b4ae;
+    color: #06201f;
+    font-family: "Chivo", sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .b-key {
+    padding-left: 7px;
+    border-left: 1px solid rgb(6 32 31 / 0.25);
+    font-family: "Azeret Mono", monospace;
+    font-size: 8px;
+    font-weight: 400;
+  }
+
+  .b-trace {
+    display: flex;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .b-step {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-family: "Azeret Mono", monospace;
+    font-size: 7.5px;
+    color: #73918f;
+    white-space: nowrap;
+  }
+
+  .b-step i {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #59b4ae;
+  }
+
+  .b-step.active {
+    color: #d9a24a;
+  }
+
+  .b-step.active i {
+    background: #d9a24a;
+    box-shadow: 0 0 6px rgb(217 162 74 / 0.6);
+  }
+
+  .b-link {
+    flex: 1;
+    height: 1px;
+    margin: 0 5px;
+    background: #23363c;
+  }
+
+  .b-panel {
+    margin-bottom: 14px;
+    border: 1px solid #23363c;
+    border-radius: 2px;
+    background: #111c21;
+    overflow: hidden;
+  }
+
+  .b-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 10px;
+    border-bottom: 1px solid #23363c;
+    font-size: 9px;
+    color: #93a7a4;
+  }
+
+  .b-badge {
+    padding: 2px 5px;
+    border: 1px solid rgb(89 180 174 / 0.4);
+    border-radius: 2px;
+    font-family: "Azeret Mono", monospace;
+    font-size: 7px;
+    color: #59b4ae;
+  }
+
+  .b-sql {
+    margin: 0;
+    padding: 9px 0;
+    overflow: hidden;
+    font-family: "Azeret Mono", monospace;
+    font-size: 8.8px;
+    line-height: 1.8;
+    color: #c7d6d2;
+  }
+
+  .b-sql .ln {
+    display: inline-block;
+    width: 20px;
+    padding-right: 8px;
+    text-align: right;
+    color: #3f5a59;
+  }
+
+  .b-kw { color: #59b4ae; }
+  .b-tbl { color: #d9a24a; }
+  .b-val { color: #d96c5f; }
+
+  .b-meta {
+    font-family: "Azeret Mono", monospace;
+    font-size: 7.5px;
+    color: #5e7b79;
+  }
+
+  .b-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+  }
+
+  .b-table th {
+    padding: 6px 10px;
+    border-bottom: 1px solid #23363c;
+    text-align: left;
+    font-family: "Azeret Mono", monospace;
+    font-size: 7.5px;
+    font-weight: 400;
+    color: #6f8c89;
+  }
+
+  .b-table th.num,
+  .b-table td.num {
+    text-align: right;
+  }
+
+  .b-table td {
+    padding: 5px 10px;
+    border-bottom: 1px solid #1a2a2f;
+    color: #cddbd7;
+  }
+
+  .b-table tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .b-table td.num {
+    font-family: "Azeret Mono", monospace;
+    font-size: 8.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .b-table tbody tr:nth-child(3) td {
+    background: #14242a;
+  }
+
+  /* ============================ C. REFINED LINEAR ============================ */
+
+  .c-shell {
+    display: flex;
+    height: 100%;
+    background: #010102;
+    color: #f7f8f8;
+    font-family: "Inter", sans-serif;
+  }
+
+  .c-rail {
+    display: flex;
+    flex-direction: column;
+    width: 118px;
+    flex-shrink: 0;
+    padding: 13px 10px;
+    background: #07080a;
+    border-right: 1px solid #1b1d21;
+  }
+
+  .c-brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding: 0 2px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .c-brandmark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    background: #5e6ad2;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 600;
+  }
+
+  .c-new {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin-bottom: 16px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: #5e6ad2;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 500;
+  }
+
+  .c-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin-bottom: 18px;
+  }
+
+  .c-nav span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 6px;
+    border-radius: 5px;
+    font-size: 10px;
+    color: #8a8f98;
+  }
+
+  .c-nav span.active {
+    background: #14151a;
+    color: #f7f8f8;
+  }
+
+  .c-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #4b4e57;
+  }
+
+  .c-nav span.active .c-dot {
+    background: #5e6ad2;
+  }
+
+  .c-group {
+    margin: 0 0 5px;
+    padding: 0 6px;
+    font-size: 9.5px;
+    color: #62666d;
+  }
+
+  .c-recent {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .c-recent span {
+    padding: 4px 6px;
+    border-radius: 4px;
+    font-size: 9.5px;
+    line-height: 1.35;
+    color: #8a8f98;
+  }
+
+  .c-recent span:first-child {
+    background: #101114;
+    color: #d0d6e0;
+  }
+
+  .c-user {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid #1b1d21;
+  }
+
+  .c-userpic {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #18191a;
+    font-size: 8px;
+    color: #d0d6e0;
+  }
+
+  .c-userinfo {
+    min-width: 0;
+    font-size: 8.5px;
+    line-height: 1.35;
+    color: #8a8f98;
+  }
+
+  .c-userinfo b {
+    display: block;
+    font-size: 9.5px;
+    font-weight: 500;
+    color: #f7f8f8;
+  }
+
+  .c-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .c-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 16px;
+    border-bottom: 1px solid #1b1d21;
+    font-size: 10px;
+    color: #8a8f98;
+  }
+
+  .c-status {
+    font-size: 9px;
+    color: #62666d;
+  }
+
+  .c-body {
+    padding: 16px 16px 0;
+  }
+
+  .c-title {
+    margin: 0 0 10px;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  .c-input {
+    display: flex;
+    align-items: center;
+    padding: 10px 11px;
+    border: 1px solid #2a2c33;
+    border-radius: 7px;
+    background: #0b0c0e;
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: #e8eaed;
+  }
+
+  .c-caret {
+    width: 1px;
+    height: 13px;
+    margin-left: 3px;
+    background: #5e6ad2;
+  }
+
+  .c-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 8px 0 16px;
+  }
+
+  .c-hint {
+    font-size: 9px;
+    color: #62666d;
+  }
+
+  .c-run {
+    padding: 5px 10px;
+    border: 0;
+    border-radius: 5px;
+    background: #5e6ad2;
+    color: #fff;
+    font-family: "Inter", sans-serif;
+    font-size: 9.5px;
+    font-weight: 500;
+  }
+
+  .c-thread {
+    position: relative;
+    padding-left: 22px;
+  }
+
+  .c-thread::before {
+    content: "";
+    position: absolute;
+    top: 7px;
+    bottom: 12px;
+    left: 5px;
+    width: 1px;
+    background: #23252a;
+  }
+
+  .c-node {
+    position: relative;
+    margin-bottom: 15px;
+  }
+
+  .c-node::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: -21px;
+    width: 7px;
+    height: 7px;
+    border: 1px solid #3e3e44;
+    border-radius: 50%;
+    background: #010102;
+  }
+
+  .c-node:last-child::before {
+    background: #5e6ad2;
+    border-color: #5e6ad2;
+    box-shadow: 0 0 0 3px rgb(94 106 210 / 0.14);
+  }
+
+  .c-node-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 6px;
+    font-size: 10px;
+    font-weight: 500;
+    color: #d0d6e0;
+  }
+
+  .c-node-title span {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 8px;
+    font-weight: 400;
+    color: #62666d;
+  }
+
+  .c-sql {
+    margin: 0;
+    padding: 9px 10px;
+    border: 1px solid #1f2126;
+    border-radius: 6px;
+    background: #0a0b0c;
+    overflow: hidden;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 8.3px;
+    line-height: 1.75;
+    color: #c7ccd4;
+  }
+
+  .c-kw { color: #828fff; }
+  .c-str { color: #7fb88a; }
+
+  .c-note {
+    margin: 0;
+    font-size: 9px;
+    line-height: 1.5;
+    color: #8a8f98;
+  }
+
+  .c-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.5px;
+  }
+
+  .c-table th {
+    padding: 0 0 5px;
+    border-bottom: 1px solid #23252a;
+    text-align: left;
+    font-size: 8.5px;
+    font-weight: 400;
+    color: #62666d;
+  }
+
+  .c-table th.num,
+  .c-table td.num {
+    text-align: right;
+  }
+
+  .c-table td {
+    padding: 5px 0;
+    border-bottom: 1px solid #17181b;
+    color: #d0d6e0;
+  }
+
+  .c-table tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .c-table td.num {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 8.5px;
+    color: #b9bec7;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .c-ok {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 8.5px;
+    color: #27a644;
+  }
+
+  .c-ok::before {
+    content: "";
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #27a644;
+  }
+
+  /* Compact board layouts when three columns are narrow */
+
+  @container (max-width: 370px) {
+    .a-shell { grid-template-columns: 72px 1fr; }
+    .a-rail { padding: 12px 7px; }
+    .a-brand { gap: 4px; font-size: 12px; }
+    .a-mark { width: 5px; height: 5px; }
+    .a-rail-label { margin-top: 16px; font-size: 8.5px; }
+    .a-tables li { gap: 4px; padding: 4px 1px; font-size: 8.5px; }
+    .a-tglyph { display: none; }
+    .a-rail-foot { font-size: 7px; }
+    .a-top { padding: 9px 10px; font-size: 9px; }
+    .a-avatar { width: 18px; height: 18px; font-size: 7.5px; }
+    .a-body { padding: 12px 12px 0; }
+    .a-lead { font-size: 9px; }
+    .a-question { font-size: 18px; }
+    .a-caret { height: 16px; }
+    .a-actions { flex-direction: column; align-items: stretch; gap: 6px; margin: 9px 0 14px; }
+    .a-actions span { display: none; }
+    .a-btn { width: 100%; padding: 6px; font-size: 9.5px; }
+    .a-section-head { margin-bottom: 6px; font-size: 8.5px; }
+    .a-sql { margin-bottom: 14px; }
+    .a-sql pre { padding: 8px; font-size: 7.8px; }
+    .a-table { font-size: 8.7px; }
+    .a-table th { font-size: 7.5px; }
+    .a-table td { padding: 4px 0; }
+    .a-table td.num { font-size: 7.8px; }
+    .a-ok, .a-meta { font-size: 7px; }
+
+    .b-rail { width: 44px; }
+    .b-logo { width: 26px; height: 26px; margin-bottom: 10px; }
+    .b-icon { width: 28px; height: 28px; }
+    .b-top { padding: 9px 10px; font-size: 9px; }
+    .b-status { font-size: 7px; }
+    .b-body { padding: 12px 11px 0; }
+    .b-question-head { font-size: 8.5px; }
+    .b-model { font-size: 7px; }
+    .b-question { padding: 8px 9px; font-size: 12px; }
+    .b-runrow { margin: 7px 0 12px; }
+    .b-run { padding: 5px 8px; font-size: 9px; }
+    .b-key { font-size: 7px; padding-left: 5px; }
+    .b-trace { margin-bottom: 12px; }
+    .b-step { gap: 3px; font-size: 6.5px; }
+    .b-link { margin: 0 3px; }
+    .b-panel { margin-bottom: 11px; }
+    .b-panel-head { padding: 6px 8px; font-size: 8px; }
+    .b-sql { font-size: 7.8px; line-height: 1.7; }
+    .b-sql .ln { width: 16px; padding-right: 5px; }
+    .b-table { font-size: 9px; }
+    .b-table th { padding: 5px 8px; font-size: 7px; }
+    .b-table td { padding: 4px 8px; }
+    .b-table td.num { font-size: 7.8px; }
+
+    .c-rail { width: 86px; padding: 10px 7px; }
+    .c-brand { gap: 4px; margin-bottom: 12px; font-size: 10px; }
+    .c-brandmark { width: 15px; height: 15px; font-size: 8px; }
+    .c-new { margin-bottom: 12px; padding: 5px 4px; font-size: 8.5px; }
+    .c-nav { margin-bottom: 12px; }
+    .c-nav span { gap: 4px; padding: 4px; font-size: 8.5px; }
+    .c-group { padding: 0 4px; font-size: 8px; }
+    .c-recent span { padding: 3px 4px; font-size: 8.5px; }
+    .c-user { padding-top: 8px; }
+    .c-userinfo { display: none; }
+    .c-top { padding: 9px 10px; font-size: 9px; }
+    .c-status { font-size: 8px; }
+    .c-body { padding: 12px 11px 0; }
+    .c-title { margin-bottom: 8px; font-size: 16px; }
+    .c-input { padding: 8px 9px; font-size: 10px; }
+    .c-hint { font-size: 8px; }
+    .c-run { padding: 4px 8px; font-size: 8.5px; }
+    .c-thread { padding-left: 18px; }
+    .c-node { margin-bottom: 12px; }
+    .c-node::before { left: -17px; width: 6px; height: 6px; }
+    .c-node-title { font-size: 9px; }
+    .c-node-title span { font-size: 7px; }
+    .c-sql { padding: 7px 8px; font-size: 7.5px; }
+    .c-note { font-size: 8px; }
+    .c-table { font-size: 8.7px; }
+    .c-table th { font-size: 7.5px; }
+    .c-table td.num { font-size: 7.8px; }
+  }
+
+  @media (max-width: 1320px) {
+    .mock { height: 560px; }
+    .page-head {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 14px;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="page-head">
+    <div>
+      <h1>Three directions for NexQuery</h1>
+      <p>Same screen, same demo data. Each board shows the ask, SQL, and results loop. Pick the one that feels like the product you want to open every day.</p>
+    </div>
+    <div class="page-meta">
+      <span>Static concept</span>
+      <span>Real demo data</span>
+      <span>Not functional</span>
+      <span>Best viewed wide</span>
+    </div>
+  </header>
+
+  <section class="board">
+    <!-- ========================= A ========================= -->
+    <article class="col">
+      <header class="col-head">
+        <span class="letter">A</span>
+        <div>
+          <h2>The Query Ledger</h2>
+          <p>An analysis sheet, not a dashboard. Paper, ruled rows, tabular figures, and the generated statement treated as the main event.</p>
+        </div>
+      </header>
+
+      <div class="mock">
+        <div class="a-shell">
+          <aside class="a-rail">
+            <div class="a-brand"><span class="a-mark"></span>NexQuery</div>
+
+            <p class="a-rail-label">Tables</p>
+            <ul class="a-tables">
+              <li class="active"><span class="a-tglyph"></span>products</li>
+              <li><span class="a-tglyph"></span>orders</li>
+              <li><span class="a-tglyph"></span>order_items</li>
+              <li><span class="a-tglyph"></span>customers</li>
+              <li><span class="a-tglyph"></span>categories</li>
+            </ul>
+
+            <div class="a-rail-foot">
+              querycraft_demo<br />
+              read-only user
+            </div>
+          </aside>
+
+          <div class="a-main">
+            <div class="a-top">
+              <span>Workspace</span>
+              <span class="a-avatar">OM</span>
+            </div>
+
+            <div class="a-body">
+              <p class="a-lead">Ask the database</p>
+              <div class="a-question">
+                Show the top 5 most expensive products
+                <span class="a-caret"></span>
+              </div>
+
+              <div class="a-actions">
+                <span>One read-only SELECT.<br />Checked before it runs.</span>
+                <button class="a-btn" type="button">Run question</button>
+              </div>
+
+              <div class="a-sql">
+                <div class="a-section-head">
+                  <span>Generated SQL</span>
+                  <span class="a-ok">Validated</span>
+                </div>
+                <pre><span class="a-kw">SELECT</span> product_name, price, stock
+<span class="a-kw">FROM</span> products
+<span class="a-kw">ORDER BY</span> price <span class="a-kw">DESC</span>
+<span class="a-kw">LIMIT</span> <span class="a-num">5</span>;</pre>
+              </div>
+
+              <div class="a-results">
+                <div class="a-section-head">
+                  <span>Results</span>
+                  <span class="a-meta">5 rows / 12 ms</span>
+                </div>
+
+                <table class="a-table">
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th class="num">Price</th>
+                      <th class="num">Stock</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Laptop</td><td class="num">55,000</td><td class="num">15</td></tr>
+                    <tr><td>Smartphone</td><td class="num">25,000</td><td class="num">30</td></tr>
+                    <tr><td>Tablet</td><td class="num">18,000</td><td class="num">18</td></tr>
+                    <tr><td>Monitor</td><td class="num">12,000</td><td class="num">20</td></tr>
+                    <tr><td>Office Chair</td><td class="num">7,500</td><td class="num">12</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="a-foot">
+              <span>Saved to query history</span>
+              <span>12:41</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="col-foot">
+        <div class="swatches">
+          <i style="background:#f2f3ec" title="#F2F3EC"></i>
+          <i style="background:#e4ebda" title="#E4EBDA"></i>
+          <i style="background:#1b2420" title="#1B2420"></i>
+          <i style="background:#26465e" title="#26465E"></i>
+          <i style="background:#8e3124" title="#8E3124"></i>
+        </div>
+        <p class="type-line">Newsreader, Archivo, IBM Plex Mono</p>
+        <p class="tradeoff"><strong>Best for</strong> long analysis sessions and an editorial, trustworthy feel. <strong>Tradeoff</strong> light UI is a larger departure from the current dark app.</p>
+      </footer>
+    </article>
+
+    <!-- ========================= B ========================= -->
+    <article class="col">
+      <header class="col-head">
+        <span class="letter">B</span>
+        <div>
+          <h2>Instrument Panel</h2>
+          <p>A database instrument. Graphite-blue planes, a schema rail, and a query trace that shows each stage of the pipeline.</p>
+        </div>
+      </header>
+
+      <div class="mock">
+        <div class="b-shell">
+          <aside class="b-rail">
+            <div class="b-logo" title="NexQuery">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <ellipse cx="12" cy="5" rx="7" ry="3" />
+                <path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5" />
+                <path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3" />
+              </svg>
+            </div>
+
+            <div class="b-icon active" title="Query">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+                <rect x="14" y="14" width="7" height="7" rx="1" />
+              </svg>
+            </div>
+            <div class="b-icon" title="History">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+            </div>
+            <div class="b-icon" title="Schema">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M4 6h16M4 12h16M4 18h16" />
+                <circle cx="8" cy="6" r="1.4" />
+                <circle cx="15" cy="12" r="1.4" />
+                <circle cx="10" cy="18" r="1.4" />
+              </svg>
+            </div>
+
+            <div class="b-avatar">OM</div>
+          </aside>
+
+          <div class="b-main">
+            <div class="b-top">
+              <div class="b-crumb">Workspace <span>/</span> Query</div>
+              <div class="b-status"><i></i>MySQL 8.0 <span>read-only</span></div>
+            </div>
+
+            <div class="b-body">
+              <div class="b-question-head">
+                <span>Question</span>
+                <span class="b-model">gemini-2.5-flash</span>
+              </div>
+              <div class="b-question">Show the top 5 most expensive products</div>
+
+              <div class="b-runrow">
+                <button class="b-run" type="button">Run query <span class="b-key">⌘↵</span></button>
+              </div>
+
+              <div class="b-trace">
+                <div class="b-step"><i></i>Schema</div>
+                <span class="b-link"></span>
+                <div class="b-step"><i></i>Gemini</div>
+                <span class="b-link"></span>
+                <div class="b-step"><i></i>Validator</div>
+                <span class="b-link"></span>
+                <div class="b-step active"><i></i>MySQL 12ms</div>
+              </div>
+
+              <div class="b-panel">
+                <div class="b-panel-head">
+                  <span>Generated SQL</span>
+                  <span class="b-badge">validated</span>
+                </div>
+                <pre class="b-sql"><span class="ln">1</span><span class="b-kw">SELECT</span> product_name, price, stock
+<span class="ln">2</span><span class="b-kw">FROM</span> <span class="b-tbl">products</span>
+<span class="ln">3</span><span class="b-kw">ORDER BY</span> price <span class="b-kw">DESC</span>
+<span class="ln">4</span><span class="b-kw">LIMIT</span> <span class="b-val">5</span>;</pre>
+              </div>
+
+              <div class="b-panel">
+                <div class="b-panel-head">
+                  <span>products</span>
+                  <span class="b-meta">5 rows / 12 ms</span>
+                </div>
+                <table class="b-table">
+                  <thead>
+                    <tr>
+                      <th>product_name</th>
+                      <th class="num">price</th>
+                      <th class="num">stock</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Laptop</td><td class="num">55000.00</td><td class="num">15</td></tr>
+                    <tr><td>Smartphone</td><td class="num">25000.00</td><td class="num">30</td></tr>
+                    <tr><td>Tablet</td><td class="num">18000.00</td><td class="num">18</td></tr>
+                    <tr><td>Monitor</td><td class="num">12000.00</td><td class="num">20</td></tr>
+                    <tr><td>Office Chair</td><td class="num">7500.00</td><td class="num">12</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="col-foot">
+        <div class="swatches">
+          <i style="background:#0c1417" title="#0C1417"></i>
+          <i style="background:#16242a" title="#16242A"></i>
+          <i style="background:#59b4ae" title="#59B4AE"></i>
+          <i style="background:#d9a24a" title="#D9A24A"></i>
+          <i style="background:#e6eeea" title="#E6EEEA"></i>
+        </div>
+        <p class="type-line">Chivo, Azeret Mono</p>
+        <p class="tradeoff"><strong>Best for</strong> a tool that feels engineered for databases. <strong>Tradeoff</strong> more chrome and instrument detail to maintain.</p>
+      </footer>
+    </article>
+
+    <!-- ========================= C ========================= -->
+    <article class="col">
+      <header class="col-head">
+        <span class="letter">C</span>
+        <div>
+          <h2>Refined Linear</h2>
+          <p>The current dark violet direction, tightened. One run surface instead of stacked cards, a numbered pipeline, and no tracked caps.</p>
+        </div>
+      </header>
+
+      <div class="mock">
+        <div class="c-shell">
+          <aside class="c-rail">
+            <div class="c-brand"><span class="c-brandmark">N</span>NexQuery</div>
+            <div class="c-new">+ New query</div>
+
+            <nav class="c-nav">
+              <span><i class="c-dot"></i>Dashboard</span>
+              <span class="active"><i class="c-dot"></i>Query</span>
+              <span><i class="c-dot"></i>History</span>
+              <span><i class="c-dot"></i>Database</span>
+            </nav>
+
+            <p class="c-group">Recent</p>
+            <div class="c-recent">
+              <span>Top 5 products</span>
+              <span>Orders by city</span>
+              <span>Low stock items</span>
+            </div>
+
+            <div class="c-user">
+              <div class="c-userpic">OM</div>
+              <div class="c-userinfo"><b>Om Ingle</b>om@nexquery.app</div>
+            </div>
+          </aside>
+
+          <div class="c-main">
+            <div class="c-top">
+              <span>Workspace / Query</span>
+              <span class="c-status">All systems normal</span>
+            </div>
+
+            <div class="c-body">
+              <h2 class="c-title">Ask your database</h2>
+
+              <div class="c-input">
+                Show the top 5 most expensive products
+                <span class="c-caret"></span>
+              </div>
+
+              <div class="c-row">
+                <span class="c-hint"><span class="c-ok">Read-only</span> · validated before execution</span>
+                <button class="c-run" type="button">Run question</button>
+              </div>
+
+              <div class="c-thread">
+                <div class="c-node">
+                  <p class="c-node-title">Generated SQL <span>gemini-2.5-flash</span></p>
+                  <pre class="c-sql"><span class="c-kw">SELECT</span> product_name, price, stock
+<span class="c-kw">FROM</span> products
+<span class="c-kw">ORDER BY</span> price <span class="c-kw">DESC</span>
+<span class="c-kw">LIMIT</span> 5;</pre>
+                </div>
+
+                <div class="c-node">
+                  <p class="c-node-title">Checked</p>
+                  <p class="c-note">Single SELECT, allowed table, 100-row cap applied.</p>
+                </div>
+
+                <div class="c-node">
+                  <p class="c-node-title">Results <span>5 rows in 12 ms</span></p>
+                  <table class="c-table">
+                    <thead>
+                      <tr>
+                        <th>Product</th>
+                        <th class="num">Price</th>
+                        <th class="num">Stock</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>Laptop</td><td class="num">55,000</td><td class="num">15</td></tr>
+                      <tr><td>Smartphone</td><td class="num">25,000</td><td class="num">30</td></tr>
+                      <tr><td>Tablet</td><td class="num">18,000</td><td class="num">18</td></tr>
+                      <tr><td>Monitor</td><td class="num">12,000</td><td class="num">20</td></tr>
+                      <tr><td>Office Chair</td><td class="num">7,500</td><td class="num">12</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="col-foot">
+        <div class="swatches">
+          <i style="background:#010102" title="#010102"></i>
+          <i style="background:#0f1011" title="#0F1011"></i>
+          <i style="background:#5e6ad2" title="#5E6AD2"></i>
+          <i style="background:#f7f8f8" title="#F7F8F8"></i>
+          <i style="background:#27a644" title="#27A644"></i>
+        </div>
+        <p class="type-line">Inter, JetBrains Mono</p>
+        <p class="tradeoff"><strong>Best for</strong> shipping quickly with the least disruption. <strong>Tradeoff</strong> still reads as Linear-adjacent rather than its own thing.</p>
+      </footer>
+    </article>
+  </section>
+</main>
+</body>
+</html>

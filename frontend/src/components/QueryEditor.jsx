@@ -2,20 +2,40 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   AlertCircle,
-  ArrowUp,
   Check,
-  Clock3,
-  Code2,
   Copy,
-  Database,
   Download,
   LoaderCircle,
-  Sparkles,
-  Table2,
 } from "lucide-react";
 
 import api from "../services/api";
 import { downloadCsv } from "../utils/csv";
+
+const isNumericValue = (value) => {
+  if (typeof value === "number") {
+    return Number.isFinite(value);
+  }
+
+  if (typeof value === "string") {
+    return /^-?\d+(?:\.\d+)?$/.test(value.trim());
+  }
+
+  return false;
+};
+
+const numericColumnsFor = (rows) => {
+  const columns = rows.length ? Object.keys(rows[0]) : [];
+
+  return new Set(
+    columns.filter((column) => {
+      const values = rows
+        .map((row) => row[column])
+        .filter((value) => value !== null && value !== undefined);
+
+      return values.length > 0 && values.every(isNumericValue);
+    })
+  );
+};
 
 export default function QueryEditor() {
   const [searchParams] = useSearchParams();
@@ -74,154 +94,132 @@ export default function QueryEditor() {
     }
   };
 
+  const rows = result?.results || [];
+  const columns = rows.length ? Object.keys(rows[0]) : [];
+  const numericColumns = numericColumnsFor(rows);
+
   return (
-    <div className="space-y-4">
-      {/* Query input */}
-      <div className="panel p-5 transition-colors focus-within:border-primary/50">
-        <div className="mb-3 flex items-center gap-2">
-          <Sparkles size={15} className="text-primary" />
+    <div className="panel px-5 py-5 transition-colors focus-within:border-primary/40 sm:px-6">
+      <textarea
+        value={question}
+        onChange={(event) => setQuestion(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+            handleGenerateQuery();
+          }
+        }}
+        aria-label="Question"
+        placeholder="Ask anything about your data... e.g. Show the top 5 most expensive products"
+        rows={2}
+        disabled={loading}
+        className="w-full resize-none bg-transparent text-[15px] leading-7 text-ink caret-primary outline-none placeholder:text-ink-tertiary disabled:opacity-50"
+      />
 
-          <span className="text-[13px] font-medium text-ink">
-            Ask your database
-          </span>
+      <div className="mt-2 flex flex-col gap-3 border-t border-hairline pt-3 sm:flex-row sm:items-center sm:justify-between">
+        <span className="flex items-center gap-1.5 text-[11px] text-ink-tertiary">
+          <span className="h-1.5 w-1.5 rounded-full bg-success" />
+          Read-only SQL, validated before it runs
+        </span>
 
-          <span className="ml-auto rounded-full border border-hairline bg-surface-2 px-2 py-0.5 text-[9px] font-medium uppercase tracking-[0.12em] text-ink-tertiary">
-            AI powered
-          </span>
-        </div>
-
-        <textarea
-          value={question}
-          onChange={(event) => setQuestion(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
-              handleGenerateQuery();
-            }
-          }}
-          placeholder="Ask anything about your data... e.g. Show the top 5 most expensive products"
-          rows={4}
-          disabled={loading}
-          className="w-full resize-none bg-transparent text-[15px] leading-7 text-ink caret-primary outline-none placeholder:text-ink-tertiary disabled:opacity-50"
-        />
-
-        <div className="mt-3 flex flex-col gap-3 border-t border-hairline pt-3 sm:flex-row sm:items-center sm:justify-between">
-          <span className="text-[11px] text-ink-tertiary">
-            Natural language to SQL · Ctrl + Enter to run
+        <div className="flex items-center gap-3">
+          <span className="hidden text-[11px] text-ink-tertiary sm:inline">
+            Ctrl + Enter
           </span>
 
           <button
             type="button"
             onClick={handleGenerateQuery}
             disabled={!question.trim() || loading}
-            className="flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-[12px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition hover:bg-primary-hover disabled:opacity-40"
+            className="flex items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-[12px] font-medium text-white transition hover:bg-primary-hover disabled:bg-surface-3 disabled:text-ink-tertiary disabled:hover:bg-surface-3"
           >
             {loading ? (
               <>
-                <LoaderCircle size={14} className="animate-spin" />
+                <LoaderCircle size={13} className="animate-spin" />
                 Generating...
               </>
             ) : (
-              <>
-                Generate SQL
-                <ArrowUp size={14} />
-              </>
+              "Generate SQL"
             )}
           </button>
         </div>
       </div>
 
-      {/* Error message */}
       {error && (
-        <div className="flex items-start gap-2.5 rounded-lg border border-danger/20 bg-danger/10 p-3.5 text-[12px] text-[#ff7b72]">
-          <AlertCircle size={16} className="mt-0.5 shrink-0" />
+        <div className="mt-4 flex items-start gap-2.5 rounded-md border border-danger/20 bg-danger/10 p-3 text-[12px] text-[#ff7b72]">
+          <AlertCircle size={15} className="mt-0.5 shrink-0" />
           <p>{error}</p>
         </div>
       )}
 
-      {/* Query results */}
       {result && (
-        <div className="space-y-4">
-          {/* Execution statistics */}
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="panel p-4">
-              <div className="flex items-center gap-2 text-[11px] text-ink-subtle">
-                <Database size={14} className="text-ink-tertiary" />
-                Rows returned
-              </div>
-              <p className="mt-2 text-[22px] font-semibold tracking-[-0.02em] text-ink">
-                {result.rowCount}
-              </p>
-            </div>
-
-            <div className="panel p-4">
-              <div className="flex items-center gap-2 text-[11px] text-ink-subtle">
-                <Clock3 size={14} className="text-ink-tertiary" />
-                Execution time
-              </div>
-              <p className="mt-2 text-[22px] font-semibold tracking-[-0.02em] text-ink">
-                {result.executionTimeMs} ms
-              </p>
-            </div>
-          </div>
-
-          {/* Generated SQL */}
-          <div className="panel overflow-hidden">
-            <div className="flex items-center gap-2 border-b border-hairline px-5 py-3.5">
-              <Code2 size={15} className="text-ink-tertiary" />
-              <h3 className="text-[13px] font-medium text-ink">
+        <div className="run-thread mt-7">
+          <section className="run-node">
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <h2 className="text-[12px] font-medium text-ink">
                 Generated SQL
-              </h3>
+              </h2>
 
               <button
                 type="button"
                 onClick={handleCopySql}
-                className="ml-auto flex items-center gap-1.5 rounded-md border border-hairline bg-surface-1 px-2.5 py-1.5 text-[11px] text-ink-subtle transition hover:bg-surface-2 hover:text-ink"
+                className="flex items-center gap-1.5 rounded-md px-1.5 py-1 text-[11px] text-ink-subtle transition hover:bg-surface-2 hover:text-ink"
               >
-                {copied ? <Check size={13} /> : <Copy size={13} />}
+                {copied ? <Check size={12} /> : <Copy size={12} />}
                 {copied ? "Copied" : "Copy"}
               </button>
             </div>
 
-            <pre className="overflow-x-auto bg-canvas/60 p-5 font-mono text-[12px] leading-6 text-ink-muted">
+            <pre className="overflow-x-auto rounded-md border border-hairline bg-canvas px-4 py-3 font-mono text-[11.5px] leading-6 text-ink-muted">
               <code>{result.generatedSQL}</code>
             </pre>
-          </div>
+          </section>
 
-          {/* Dynamic results table */}
-          <div className="panel overflow-hidden">
-            <div className="flex items-center gap-2 border-b border-hairline px-5 py-3.5">
-              <Table2 size={15} className="text-ink-tertiary" />
-              <h3 className="text-[13px] font-medium text-ink">
-                Query results
-              </h3>
+          <section className="run-node mt-5">
+            <h2 className="text-[12px] font-medium text-ink">Checked</h2>
 
-              <div className="ml-auto flex items-center gap-3">
-                <span className="text-[11px] text-ink-tertiary">
-                  {result.rowCount} rows
+            <p className="mt-1 text-[11.5px] leading-5 text-ink-subtle">
+              Read-only statement on an allowed table. Results are capped
+              at 100 rows.
+            </p>
+          </section>
+
+          <section className="run-node mt-5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                <h2 className="text-[12px] font-medium text-ink">
+                  Results
+                </h2>
+
+                <span className="font-mono text-[10.5px] text-ink-tertiary">
+                  {result.rowCount} rows in {result.executionTimeMs} ms
                 </span>
-
-                {result.results?.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleExportCsv}
-                    className="flex items-center gap-1.5 rounded-md border border-hairline bg-surface-1 px-2.5 py-1.5 text-[11px] text-ink-subtle transition hover:bg-surface-2 hover:text-ink"
-                  >
-                    <Download size={13} />
-                    CSV
-                  </button>
-                )}
               </div>
+
+              {rows.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleExportCsv}
+                  className="flex items-center gap-1.5 rounded-md px-1.5 py-1 text-[11px] text-ink-subtle transition hover:bg-surface-2 hover:text-ink"
+                >
+                  <Download size={12} />
+                  Download CSV
+                </button>
+              )}
             </div>
 
-            {result.results?.length > 0 ? (
+            {rows.length > 0 ? (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-[12.5px]">
-                  <thead className="bg-surface-2/70 text-[10px] uppercase tracking-[0.1em] text-ink-tertiary">
+                <table className="w-full border-collapse text-left text-[12px]">
+                  <thead>
                     <tr>
-                      {Object.keys(result.results[0]).map((column) => (
+                      {columns.map((column) => (
                         <th
                           key={column}
-                          className="whitespace-nowrap px-5 py-2.5 font-medium"
+                          className={`border-b border-hairline pb-2 font-normal text-[10.5px] text-ink-tertiary ${
+                            numericColumns.has(column)
+                              ? "text-right"
+                              : "pr-6"
+                          }`}
                         >
                           {column}
                         </th>
@@ -229,19 +227,22 @@ export default function QueryEditor() {
                     </tr>
                   </thead>
 
-                  <tbody>
-                    {result.results.map((row, rowIndex) => (
-                      <tr
-                        key={rowIndex}
-                        className="border-t border-hairline transition hover:bg-surface-2/40"
-                      >
-                        {Object.keys(result.results[0]).map((column) => (
+                  <tbody className="divide-y divide-hairline">
+                    {rows.map((row, rowIndex) => (
+                      <tr key={rowIndex}>
+                        {columns.map((column) => (
                           <td
                             key={column}
-                            className="whitespace-nowrap px-5 py-2.5 tabular-nums text-ink-muted"
+                            className={`py-2.5 ${
+                              numericColumns.has(column)
+                                ? "text-right font-mono text-[11px] tabular-nums text-ink-muted"
+                                : "pr-6 text-ink-muted"
+                            }`}
                           >
                             {row[column] === null ? (
-                              <span className="text-ink-tertiary">NULL</span>
+                              <span className="text-ink-tertiary">
+                                NULL
+                              </span>
                             ) : (
                               String(row[column])
                             )}
@@ -253,11 +254,11 @@ export default function QueryEditor() {
                 </table>
               </div>
             ) : (
-              <p className="p-6 text-[12px] text-ink-subtle">
-                Query executed successfully, but no records were found.
+              <p className="text-[12px] text-ink-subtle">
+                Query ran successfully, but no rows were found.
               </p>
             )}
-          </div>
+          </section>
         </div>
       )}
     </div>

@@ -95,16 +95,82 @@ button:disabled {
   outline-offset: 2px;
 }
 
+/*
+ * Text fields get their focus treatment from the surrounding field or
+ * panel. The global outline otherwise draws a second, boxy ring inside
+ * inputs and textareas.
+ */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+
 @layer components {
   .panel {
     border: 1px solid var(--color-hairline);
-    border-radius: 0.75rem;
+    border-radius: 0.625rem;
     background-color: var(--color-surface-1);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
   }
 
   .panel-raised {
     border-color: var(--color-hairline-strong);
     background-color: var(--color-surface-2);
+  }
+
+  .run-thread {
+    position: relative;
+    padding-left: 1.5rem;
+  }
+
+  .run-thread::before {
+    content: "";
+    position: absolute;
+    top: 0.4rem;
+    bottom: 0.9rem;
+    left: 0.3rem;
+    width: 1px;
+    background-color: var(--color-hairline);
+  }
+
+  .run-node {
+    position: relative;
+    animation: run-node-in 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .run-node::before {
+    content: "";
+    position: absolute;
+    top: 0.35rem;
+    left: -1.22rem;
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--color-hairline-tertiary);
+    border-radius: 999px;
+    background-color: var(--color-canvas);
+  }
+
+  .run-node:last-child::before {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgb(94 106 210 / 0.16);
+  }
+}
+
+@keyframes run-node-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .run-node {
+    animation: none;
   }
 }

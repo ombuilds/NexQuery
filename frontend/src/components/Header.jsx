@@ -1,4 +1,4 @@
-import { Menu, Sparkles } from "lucide-react";
+import { Menu } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "../context/auth-context";
 
@@ -32,18 +32,18 @@ export default function Header({ onMenuClick }) {
           <Menu size={18} />
         </button>
 
-        <p className="truncate text-[11px] uppercase tracking-[0.14em] text-ink-tertiary">
+        <p className="truncate text-[12px] text-ink-subtle">
           {page.section}
-          <span className="px-1.5 text-ink-tertiary/60">/</span>
-          <span className="text-ink-muted">{page.title}</span>
+          <span className="px-1.5 text-ink-tertiary">/</span>
+          <span className="text-ink">{page.title}</span>
         </p>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2.5">
-        <div className="hidden items-center gap-1.5 rounded-full border border-hairline bg-surface-1 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-ink-subtle sm:flex">
-          <Sparkles size={12} className="text-primary" />
-          AI powered
-        </div>
+      <div className="flex shrink-0 items-center gap-3">
+        <span className="hidden items-center gap-1.5 text-[11px] text-ink-subtle sm:flex">
+          <span className="h-1.5 w-1.5 rounded-full bg-success" />
+          Read-only
+        </span>
 
         <div
           title={displayName}
