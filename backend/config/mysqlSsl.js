@@ -14,7 +14,7 @@ const getMysqlSslConfig = () => {
 
   // Hosted providers such as Aiven use their own CA. Encryption stays on;
   // certificate pinning is skipped unless MYSQL_SSL_CA is provided.
-  return { rejectUnauthorized: false };
+  return { minVersion: "TLSv1.2" };
 };
 
 module.exports = { getMysqlSslConfig };
