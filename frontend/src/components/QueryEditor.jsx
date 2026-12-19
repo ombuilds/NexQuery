@@ -37,6 +37,13 @@ const numericColumnsFor = (rows) => {
   );
 };
 
+const guardrails = [
+  "Single SELECT",
+  "Allowed tables only",
+  "Row limit applied",
+  "Timeout guard",
+];
+
 export default function QueryEditor() {
   const [searchParams] = useSearchParams();
   const [question, setQuestion] = useState(
@@ -99,8 +106,16 @@ export default function QueryEditor() {
   const numericColumns = numericColumnsFor(rows);
 
   return (
-    <div className="panel px-5 py-5 transition-colors focus-within:border-primary/40 sm:px-6">
+    <div className="panel px-5 py-5 transition-colors focus-within:border-primary-focus/60 focus-within:ring-4 focus-within:ring-accent-soft sm:px-7 sm:py-6">
+      <label
+        htmlFor="query-question"
+        className="eyebrow block"
+      >
+        Your question
+      </label>
+
       <textarea
+        id="query-question"
         value={question}
         onChange={(event) => setQuestion(event.target.value)}
         onKeyDown={(event) => {
@@ -110,31 +125,37 @@ export default function QueryEditor() {
         }}
         aria-label="Question"
         placeholder="Ask anything about your data... e.g. Show the top 5 most expensive products"
-        rows={2}
+        rows={3}
         disabled={loading}
-        className="w-full resize-none bg-transparent text-[15px] leading-7 text-ink caret-primary outline-none placeholder:text-ink-tertiary disabled:opacity-50"
+        className="mt-3 w-full resize-none bg-transparent text-[16px] leading-7 text-ink caret-primary outline-none placeholder:text-ink-tertiary disabled:opacity-50 sm:text-[17px]"
       />
 
-      <div className="mt-2 flex flex-col gap-3 border-t border-hairline pt-3 sm:flex-row sm:items-center sm:justify-between">
-        <span className="flex items-center gap-1.5 text-[11px] text-ink-tertiary">
+      <div className="mt-3 flex flex-col gap-3 border-t border-hairline pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <span className="flex items-center gap-2 text-[12px] text-ink-subtle">
           <span className="h-1.5 w-1.5 rounded-full bg-success" />
-          Read-only SQL, validated before it runs
+          Read-only, validated before it runs
         </span>
 
-        <div className="flex items-center gap-3">
-          <span className="hidden text-[11px] text-ink-tertiary sm:inline">
-            Ctrl + Enter
+        <div className="flex items-center gap-2.5">
+          <span className="hidden items-center gap-1 sm:flex">
+            <kbd className="rounded-md border border-hairline bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] text-ink-subtle">
+              Ctrl
+            </kbd>
+            <span className="text-[10px] text-ink-tertiary">+</span>
+            <kbd className="rounded-md border border-hairline bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] text-ink-subtle">
+              ↵
+            </kbd>
           </span>
 
           <button
             type="button"
             onClick={handleGenerateQuery}
             disabled={!question.trim() || loading}
-            className="flex items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-[12px] font-medium text-white transition hover:bg-primary-hover disabled:bg-surface-3 disabled:text-ink-tertiary disabled:hover:bg-surface-3"
+            className="flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-[13px] font-medium text-primary-ink transition hover:bg-primary-hover disabled:bg-surface-3 disabled:text-ink-tertiary"
           >
             {loading ? (
               <>
-                <LoaderCircle size={13} className="animate-spin" />
+                <LoaderCircle size={14} className="animate-spin" />
                 Generating...
               </>
             ) : (
@@ -145,116 +166,142 @@ export default function QueryEditor() {
       </div>
 
       {error && (
-        <div className="mt-4 flex items-start gap-2.5 rounded-md border border-danger/20 bg-danger/10 p-3 text-[12px] text-[#ff7b72]">
-          <AlertCircle size={15} className="mt-0.5 shrink-0" />
+        <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-danger/25 bg-danger-soft p-3.5 text-[13px] leading-6 text-danger-ink">
+          <AlertCircle size={16} className="mt-0.5 shrink-0" />
           <p>{error}</p>
         </div>
       )}
 
       {result && (
-        <div className="run-thread mt-7">
+        <div className="run-thread mt-8">
           <section className="run-node">
-            <div className="mb-2 flex items-center justify-between gap-3">
-              <h2 className="text-[12px] font-medium text-ink">
-                Generated SQL
-              </h2>
+            <div className="mb-3 flex items-end justify-between gap-3">
+              <div>
+                <p className="eyebrow">Step one</p>
+                <h2 className="mt-1 font-serif text-[20px] font-medium tracking-[-0.01em] text-ink">
+                  Generated SQL
+                </h2>
+              </div>
 
               <button
                 type="button"
                 onClick={handleCopySql}
-                className="flex items-center gap-1.5 rounded-md px-1.5 py-1 text-[11px] text-ink-subtle transition hover:bg-surface-2 hover:text-ink"
+                className="flex items-center gap-1.5 rounded-lg border border-hairline bg-surface-1 px-2.5 py-1.5 text-[11.5px] font-medium text-ink-subtle transition hover:border-hairline-strong hover:text-ink"
               >
-                {copied ? <Check size={12} /> : <Copy size={12} />}
+                {copied ? <Check size={13} /> : <Copy size={13} />}
                 {copied ? "Copied" : "Copy"}
               </button>
             </div>
 
-            <pre className="overflow-x-auto rounded-md border border-hairline bg-canvas px-4 py-3 font-mono text-[11.5px] leading-6 text-ink-muted">
+            <pre className="overflow-x-auto rounded-xl border border-code-border bg-code-bg px-4 py-4 font-mono text-[12.5px] leading-7 text-code-ink sm:px-5">
               <code>{result.generatedSQL}</code>
             </pre>
           </section>
 
-          <section className="run-node mt-5">
-            <h2 className="text-[12px] font-medium text-ink">Checked</h2>
+          <section className="run-node mt-7">
+            <p className="eyebrow">Step two</p>
+            <h2 className="mt-1 font-serif text-[20px] font-medium tracking-[-0.01em] text-ink">
+              Checked
+            </h2>
 
-            <p className="mt-1 text-[11.5px] leading-5 text-ink-subtle">
-              Read-only statement on an allowed table. Results are capped
-              at 100 rows.
-            </p>
+            <div className="mt-3 rounded-xl border border-success/20 bg-success-soft px-4 py-3.5">
+              <p className="text-[12.5px] leading-6 text-success-ink">
+                Read-only statement on an allowed table. Results are
+                capped at 100 rows.
+              </p>
+
+              <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[11.5px] font-medium text-success-ink">
+                {guardrails.map((item) => (
+                  <li key={item} className="flex items-center gap-1.5">
+                    <Check size={12} strokeWidth={2.5} />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </section>
 
-          <section className="run-node mt-5">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                <h2 className="text-[12px] font-medium text-ink">
-                  Results
-                </h2>
+          <section className="run-node mt-7">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="eyebrow">Step three</p>
 
-                <span className="font-mono text-[10.5px] text-ink-tertiary">
-                  {result.rowCount} rows in {result.executionTimeMs} ms
-                </span>
+                <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <h2 className="font-serif text-[20px] font-medium tracking-[-0.01em] text-ink">
+                    Results
+                  </h2>
+
+                  <span className="font-mono text-[10.5px] tabular-nums text-ink-tertiary">
+                    {result.rowCount} rows in {result.executionTimeMs} ms
+                  </span>
+                </div>
               </div>
 
               {rows.length > 0 && (
                 <button
                   type="button"
                   onClick={handleExportCsv}
-                  className="flex items-center gap-1.5 rounded-md px-1.5 py-1 text-[11px] text-ink-subtle transition hover:bg-surface-2 hover:text-ink"
+                  className="flex items-center gap-1.5 rounded-lg border border-hairline bg-surface-1 px-2.5 py-1.5 text-[11.5px] font-medium text-ink-subtle transition hover:border-hairline-strong hover:text-ink"
                 >
-                  <Download size={12} />
+                  <Download size={13} />
                   Download CSV
                 </button>
               )}
             </div>
 
             {rows.length > 0 ? (
-              <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-left text-[12px]">
-                  <thead>
-                    <tr>
-                      {columns.map((column) => (
-                        <th
-                          key={column}
-                          className={`border-b border-hairline pb-2 font-normal text-[10.5px] text-ink-tertiary ${
-                            numericColumns.has(column)
-                              ? "text-right"
-                              : "pr-6"
-                          }`}
-                        >
-                          {column}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-
-                  <tbody className="divide-y divide-hairline">
-                    {rows.map((row, rowIndex) => (
-                      <tr key={rowIndex}>
+              <div className="overflow-hidden rounded-xl border border-hairline bg-surface-1">
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-left text-[13px]">
+                    <thead>
+                      <tr className="bg-surface-2/70">
                         {columns.map((column) => (
-                          <td
+                          <th
                             key={column}
-                            className={`py-2.5 ${
+                            className={`whitespace-nowrap border-b border-hairline px-4 py-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle ${
                               numericColumns.has(column)
-                                ? "text-right font-mono text-[11px] tabular-nums text-ink-muted"
-                                : "pr-6 text-ink-muted"
+                                ? "text-right"
+                                : ""
                             }`}
                           >
-                            {row[column] === null ? (
-                              <span className="text-ink-tertiary">
-                                NULL
-                              </span>
-                            ) : (
-                              String(row[column])
-                            )}
-                          </td>
+                            {column}
+                          </th>
                         ))}
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+
+                    <tbody className="divide-y divide-hairline">
+                      {rows.map((row, rowIndex) => (
+                        <tr
+                          key={rowIndex}
+                          className="transition hover:bg-surface-2/50"
+                        >
+                          {columns.map((column) => (
+                            <td
+                              key={column}
+                              className={`px-4 py-3 ${
+                                numericColumns.has(column)
+                                  ? "text-right font-mono text-[12px] tabular-nums text-ink"
+                                  : "whitespace-nowrap text-ink-muted"
+                              }`}
+                            >
+                              {row[column] === null ? (
+                                <span className="font-serif italic text-ink-tertiary">
+                                  NULL
+                                </span>
+                              ) : (
+                                String(row[column])
+                              )}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             ) : (
-              <p className="text-[12px] text-ink-subtle">
+              <p className="rounded-xl border border-hairline bg-surface-2/50 px-4 py-5 text-[13px] text-ink-subtle">
                 Query ran successfully, but no rows were found.
               </p>
             )}

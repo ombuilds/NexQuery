@@ -1,24 +1,28 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 
 import AppLayout from "../components/AppLayout";
 import QueryEditor from "../components/QueryEditor";
 import api from "../services/api";
 
-function Metric({ label, value, connected }) {
+function Stat({ label, value, note, className = "" }) {
   return (
-    <div className="flex items-center justify-between gap-4 py-2.5">
-      <dt className="text-[11.5px] text-ink-subtle">{label}</dt>
+    <div className={`rounded-xl bg-surface-2/70 px-4 py-4 ${className}`}>
+      <dt className="text-[11.5px] font-medium text-ink-subtle">
+        {label}
+      </dt>
 
-      <dd className="flex items-center gap-1.5 font-mono text-[11.5px] tabular-nums text-ink-muted">
-        {connected !== undefined && (
-          <span
-            className={`h-1.5 w-1.5 rounded-full ${
-              connected ? "bg-success" : "bg-ink-tertiary"
-            }`}
-          />
+      <dd className="mt-2">
+        <span className="block font-serif text-[28px] font-medium leading-none tracking-[-0.02em] tabular-nums text-ink">
+          {value}
+        </span>
+
+        {note && (
+          <span className="mt-2 block text-[11px] text-ink-tertiary">
+            {note}
+          </span>
         )}
-        {value}
       </dd>
     </div>
   );
@@ -109,81 +113,114 @@ export default function Dashboard() {
     });
   };
 
+  const statusTone =
+    stats.systemStatus === "Connected"
+      ? "bg-success"
+      : stats.systemStatus === "Unavailable"
+        ? "bg-danger"
+        : "bg-ink-tertiary";
+
   return (
     <AppLayout>
-      <header className="mb-6">
-        <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.035em] text-ink sm:text-[32px]">
-          Ask your database
+      <header className="mb-8 max-w-2xl">
+        <p className="eyebrow">Workspace</p>
+
+        <h1 className="mt-3 font-serif text-[38px] font-medium leading-[1.08] tracking-[-0.025em] text-ink sm:text-[44px]">
+          What do you want to{" "}
+          <em className="italic text-primary-text">know?</em>
         </h1>
 
-        <p className="mt-2 max-w-2xl text-[13px] leading-6 text-ink-subtle">
+        <p className="mt-4 max-w-xl text-[14.5px] leading-7 text-ink-muted">
           Ask a question in plain English. NexQuery writes read-only SQL,
-          checks it, and shows the rows.
+          checks it against your schema, and shows the rows.
         </p>
       </header>
 
       <QueryEditor />
 
-      <div className="mt-10 grid gap-10 border-t border-hairline pt-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="mt-12 grid gap-10 border-t border-hairline pt-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-14">
         <section>
-          <div className="mb-2 flex items-center justify-between gap-4">
-            <h2 className="text-[12.5px] font-medium text-ink">
-              Recent queries
-            </h2>
+          <div className="mb-4 flex items-end justify-between gap-4">
+            <div>
+              <p className="eyebrow">Recent</p>
+
+              <h2 className="mt-1.5 font-serif text-[22px] font-medium tracking-[-0.015em] text-ink">
+                Recent queries
+              </h2>
+            </div>
 
             <button
               type="button"
               onClick={() => navigate("/history")}
-              className="text-[11.5px] text-ink-subtle transition hover:text-ink"
+              className="group inline-flex items-center gap-1.5 text-[12.5px] font-medium text-primary-text transition hover:underline"
             >
               View all
+              <ArrowRight
+                size={13}
+                className="transition group-hover:translate-x-0.5"
+              />
             </button>
           </div>
 
           {loadingActivity ? (
-            <p className="py-4 text-[12px] text-ink-subtle">
+            <p className="border-t border-hairline py-5 text-[13px] italic text-ink-subtle">
               Loading recent queries...
             </p>
           ) : recentQueries.length === 0 ? (
-            <p className="py-4 text-[12px] text-ink-subtle">
-              No queries yet. Ask a question above to start.
+            <p className="border-t border-hairline py-5 text-[13px] italic text-ink-subtle">
+              No queries yet. Ask a question above to start your notebook.
             </p>
           ) : (
             <div className="border-t border-hairline">
-              {recentQueries.map((query) => (
+              {recentQueries.map((query, index) => (
                 <button
                   key={query._id}
                   type="button"
                   onClick={() =>
                     navigate(`/history?queryId=${query._id}`)
                   }
-                  className="flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-hairline py-3 text-left transition hover:bg-surface-1/60"
+                  className="group flex w-full items-center gap-4 border-b border-hairline py-4 text-left transition hover:bg-surface-2/50 sm:gap-5"
                 >
-                  <div className="min-w-0">
-                    <p className="truncate text-[12.5px] text-ink">
+                  <span className="hidden w-6 shrink-0 font-mono text-[10.5px] tabular-nums text-ink-tertiary sm:block">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[13.5px] font-medium text-ink">
                       {query.question}
                     </p>
 
-                    <p className="mt-1 text-[11px] text-ink-tertiary">
-                      {formatDate(query.createdAt)}
+                    <p className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px] text-ink-tertiary">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            query.status === "success"
+                              ? "bg-success"
+                              : "bg-danger"
+                          }`}
+                        />
+                        <span
+                          className={
+                            query.status === "success"
+                              ? "text-success-ink"
+                              : "text-danger-ink"
+                          }
+                        >
+                          {query.status === "success"
+                            ? "Success"
+                            : "Failed"}
+                        </span>
+                      </span>
+
+                      <span aria-hidden="true">·</span>
+                      <span>{formatDate(query.createdAt)}</span>
                     </p>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-4 font-mono text-[10.5px] tabular-nums text-ink-tertiary">
+                  <div className="hidden shrink-0 items-center gap-3 font-mono text-[10.5px] tabular-nums text-ink-subtle sm:flex">
                     <span>{query.rowCount ?? 0} rows</span>
+                    <span className="text-ink-tertiary">·</span>
                     <span>{query.executionTimeMs ?? 0} ms</span>
-                    <span className="flex items-center gap-1.5 font-sans text-[10.5px]">
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${
-                          query.status === "success"
-                            ? "bg-success"
-                            : "bg-danger"
-                        }`}
-                      />
-                      {query.status === "success"
-                        ? "Success"
-                        : "Failed"}
-                    </span>
                   </div>
                 </button>
               ))}
@@ -192,31 +229,54 @@ export default function Dashboard() {
         </section>
 
         <section>
-          <h2 className="mb-2 text-[12.5px] font-medium text-ink">
-            Workspace
-          </h2>
+          <div className="mb-4">
+            <p className="eyebrow">At a glance</p>
 
-          <dl className="divide-y divide-hairline border-y border-hairline">
-            <Metric label="Queries run" value={stats.totalQueries} />
-            <Metric label="Success rate" value={`${stats.successRate}%`} />
-            <Metric
-              label="Average run"
-              value={`${stats.avgExecutionTimeMs} ms`}
-            />
-            <Metric
-              label="Last run"
-              value={
-                stats.lastExecution !== null
-                  ? `${stats.lastExecution} ms`
-                  : "No runs yet"
-              }
-            />
-            <Metric
-              label="Database"
-              value={stats.systemStatus}
-              connected={stats.systemStatus === "Connected"}
-            />
-          </dl>
+            <h2 className="mt-1.5 font-serif text-[22px] font-medium tracking-[-0.015em] text-ink">
+              Workspace
+            </h2>
+          </div>
+
+          <div className="panel p-4 sm:p-5">
+            <dl className="grid grid-cols-2 gap-2.5">
+              <Stat label="Queries run" value={stats.totalQueries} />
+              <Stat label="Success rate" value={`${stats.successRate}%`} />
+              <Stat
+                label="Average run"
+                value={`${stats.avgExecutionTimeMs} ms`}
+              />
+              <Stat
+                label="Last run"
+                value={
+                  stats.lastExecution !== null
+                    ? `${stats.lastExecution} ms`
+                    : "—"
+                }
+                note={
+                  stats.lastExecution !== null
+                    ? undefined
+                    : "No runs yet"
+                }
+              />
+
+              <div className="col-span-2 rounded-xl bg-surface-2/70 px-4 py-4">
+                <dt className="text-[11.5px] font-medium text-ink-subtle">
+                  Database
+                </dt>
+
+                <dd className="mt-2 flex items-center gap-2 text-[14px] font-medium text-ink">
+                  <span
+                    className={`h-2 w-2 rounded-full ${statusTone}`}
+                  />
+                  {stats.systemStatus}
+
+                  <span className="ml-auto font-mono text-[10px] font-normal uppercase tracking-[0.12em] text-ink-tertiary">
+                    Read-only
+                  </span>
+                </dd>
+              </div>
+            </dl>
+          </div>
         </section>
       </div>
     </AppLayout>

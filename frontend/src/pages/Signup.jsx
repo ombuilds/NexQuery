@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Lock, Mail, User } from "lucide-react";
 
+import AuthShell from "../components/AuthShell";
 import api from "../services/api";
 
 export default function Signup() {
@@ -48,119 +49,118 @@ export default function Signup() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-canvas px-4 text-ink">
-      <div className="w-full max-w-[400px]">
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-9 w-9 items-center justify-center rounded-md bg-primary text-[14px] font-semibold text-white">
-            N
-          </div>
+    <AuthShell>
+      <p className="eyebrow">Get started</p>
 
-          <h1 className="text-[22px] font-semibold tracking-[-0.03em]">
-            NexQuery
-          </h1>
+      <h2 className="mt-2 font-serif text-[32px] font-medium leading-tight tracking-[-0.02em] text-ink">
+        Create account
+      </h2>
 
-          <p className="mt-2 text-[12.5px] text-ink-subtle">
-            Create your workspace and start exploring data.
-          </p>
+      <p className="mt-2 text-[13.5px] leading-6 text-ink-subtle">
+        Start asking your database questions in plain English.
+      </p>
+
+      <form onSubmit={handleSignup} className="mt-7">
+        <label
+          htmlFor="signup-name"
+          className="block text-[12.5px] font-medium text-ink-muted"
+        >
+          Full name
+        </label>
+
+        <div className="mt-2 flex items-center gap-2.5 rounded-xl border border-hairline bg-surface-1 px-3.5 transition focus-within:border-primary-focus/70 focus-within:ring-4 focus-within:ring-accent-soft">
+          <User size={16} className="text-ink-tertiary" />
+
+          <input
+            id="signup-name"
+            name="name"
+            value={form.name}
+            onChange={handleChange}
+            placeholder="Your name"
+            required
+            minLength={2}
+            className="w-full bg-transparent py-3 text-[14px] text-ink outline-none placeholder:text-ink-tertiary"
+          />
         </div>
 
-        <form
-          onSubmit={handleSignup}
-          className="panel p-6"
+        <label
+          htmlFor="signup-email"
+          className="mt-5 block text-[12.5px] font-medium text-ink-muted"
         >
-          <h2 className="text-[18px] font-semibold tracking-[-0.02em]">
-            Create account
-          </h2>
+          Email address
+        </label>
 
-          <p className="mt-1 text-[12px] text-ink-subtle">
-            Get started with NexQuery.
-          </p>
+        <div className="mt-2 flex items-center gap-2.5 rounded-xl border border-hairline bg-surface-1 px-3.5 transition focus-within:border-primary-focus/70 focus-within:ring-4 focus-within:ring-accent-soft">
+          <Mail size={16} className="text-ink-tertiary" />
 
-          <label className="mt-6 block text-[12px] font-medium text-ink-muted">
-            Full name
-          </label>
+          <input
+            id="signup-email"
+            type="email"
+            name="email"
+            value={form.email}
+            onChange={handleChange}
+            placeholder="you@example.com"
+            required
+            className="w-full bg-transparent py-3 text-[14px] text-ink outline-none placeholder:text-ink-tertiary"
+          />
+        </div>
 
-          <div className="mt-2 flex items-center gap-2.5 rounded-lg border border-hairline bg-canvas px-3 transition focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/20">
-            <User size={16} className="text-ink-tertiary" />
-            <input
-              name="name"
-              value={form.name}
-              onChange={handleChange}
-              placeholder="Your name"
-              required
-              minLength={2}
-              className="w-full bg-transparent py-2.5 text-[13px] text-ink outline-none placeholder:text-ink-tertiary"
-            />
-          </div>
+        <label
+          htmlFor="signup-password"
+          className="mt-5 block text-[12.5px] font-medium text-ink-muted"
+        >
+          Password
+        </label>
 
-          <label className="mt-4 block text-[12px] font-medium text-ink-muted">
-            Email address
-          </label>
+        <div className="mt-2 flex items-center gap-2.5 rounded-xl border border-hairline bg-surface-1 px-3.5 transition focus-within:border-primary-focus/70 focus-within:ring-4 focus-within:ring-accent-soft">
+          <Lock size={16} className="text-ink-tertiary" />
 
-          <div className="mt-2 flex items-center gap-2.5 rounded-lg border border-hairline bg-canvas px-3 transition focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/20">
-            <Mail size={16} className="text-ink-tertiary" />
-            <input
-              type="email"
-              name="email"
-              value={form.email}
-              onChange={handleChange}
-              placeholder="you@example.com"
-              required
-              className="w-full bg-transparent py-2.5 text-[13px] text-ink outline-none placeholder:text-ink-tertiary"
-            />
-          </div>
+          <input
+            id="signup-password"
+            type="password"
+            name="password"
+            value={form.password}
+            onChange={handleChange}
+            placeholder="Create a password"
+            required
+            minLength={8}
+            className="w-full bg-transparent py-3 text-[14px] text-ink outline-none placeholder:text-ink-tertiary"
+          />
+        </div>
 
-          <label className="mt-4 block text-[12px] font-medium text-ink-muted">
-            Password
-          </label>
-
-          <div className="mt-2 flex items-center gap-2.5 rounded-lg border border-hairline bg-canvas px-3 transition focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/20">
-            <Lock size={16} className="text-ink-tertiary" />
-            <input
-              type="password"
-              name="password"
-              value={form.password}
-              onChange={handleChange}
-              placeholder="Create a password"
-              required
-              minLength={8}
-              className="w-full bg-transparent py-2.5 text-[13px] text-ink outline-none placeholder:text-ink-tertiary"
-            />
-          </div>
-
-          <p className="mt-2 text-[11px] text-ink-tertiary">
-            Use at least 8 characters.
-          </p>
-
-          {error && (
-            <p className="mt-4 rounded-lg border border-danger/20 bg-danger/10 p-3 text-[12px] text-[#ff7b72]">
-              {error}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="mt-6 flex w-full items-center justify-center rounded-md bg-primary py-2.5 text-[13px] font-medium text-white transition hover:bg-primary-hover disabled:opacity-40"
-          >
-            {loading ? "Creating account..." : "Create account"}
-          </button>
-
-          <p className="mt-5 text-center text-[12px] text-ink-subtle">
-            Already have an account?{" "}
-            <Link
-              to="/login"
-              className="font-medium text-primary-hover hover:underline"
-            >
-              Sign in
-            </Link>
-          </p>
-        </form>
-
-        <p className="mt-6 text-center text-[11px] text-ink-tertiary">
-          Read-only SQL. Your database is never modified.
+        <p className="mt-2 text-[11.5px] text-ink-tertiary">
+          Use at least 8 characters.
         </p>
-      </div>
-    </div>
+
+        {error && (
+          <p className="mt-4 rounded-xl border border-danger/25 bg-danger-soft p-3.5 text-[12.5px] leading-6 text-danger-ink">
+            {error}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="mt-6 flex w-full items-center justify-center rounded-xl bg-primary py-3 text-[13.5px] font-medium text-primary-ink transition hover:bg-primary-hover disabled:opacity-50"
+        >
+          {loading ? "Creating account..." : "Create account"}
+        </button>
+
+        <p className="mt-6 text-center text-[12.5px] text-ink-subtle">
+          Already have an account?{" "}
+          <Link
+            to="/login"
+            className="font-medium text-primary-text underline-offset-4 hover:underline"
+          >
+            Sign in
+          </Link>
+        </p>
+      </form>
+
+      <p className="mt-8 flex items-center justify-center gap-1.5 text-[11.5px] text-ink-tertiary">
+        <Lock size={12} />
+        Read-only SQL. Your database is never modified.
+      </p>
+    </AuthShell>
   );
 }

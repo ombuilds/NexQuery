@@ -82,12 +82,12 @@ export default function Sidebar({ open = false, onClose }) {
           type="button"
           aria-label="Close navigation"
           onClick={onClose}
-          className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-overlay backdrop-blur-sm md:hidden"
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex h-screen w-60 shrink-0 flex-col border-r border-hairline bg-canvas px-3 py-4 transition-transform duration-200 lg:sticky lg:top-0 lg:bottom-auto lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex h-screen w-[252px] shrink-0 flex-col border-r border-hairline bg-sidebar px-4 py-5 transition-transform duration-200 md:sticky md:top-0 md:bottom-auto md:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -96,11 +96,11 @@ export default function Sidebar({ open = false, onClose }) {
           onClick={() => goTo("/")}
           className="mb-6 flex items-center gap-2.5 px-1.5 text-left"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-[12px] font-semibold text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-primary font-serif text-[17px] font-semibold leading-none text-primary-ink">
             N
           </span>
 
-          <span className="text-[14px] font-semibold tracking-[-0.02em] text-ink">
+          <span className="font-serif text-[21px] font-medium leading-none tracking-[-0.015em] text-ink">
             NexQuery
           </span>
         </button>
@@ -108,15 +108,13 @@ export default function Sidebar({ open = false, onClose }) {
         <button
           type="button"
           onClick={() => goTo("/")}
-          className="mb-6 flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-[12.5px] font-medium text-white transition hover:bg-primary-hover"
+          className="mb-7 flex items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-2.5 text-[13px] font-medium text-primary-ink transition hover:bg-primary-hover"
         >
-          <Plus size={14} />
+          <Plus size={15} />
           New query
         </button>
 
-        <p className="mb-1.5 px-2 text-[11px] text-ink-tertiary">
-          Workspace
-        </p>
+        <p className="eyebrow mb-2 px-2.5">Workspace</p>
 
         <nav className="space-y-0.5">
           {navigationItems.map((item) => {
@@ -128,15 +126,17 @@ export default function Sidebar({ open = false, onClose }) {
                 key={item.path}
                 type="button"
                 onClick={() => goTo(item.path)}
-                className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[12.5px] transition ${
+                className={`flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-2 text-[13px] transition ${
                   isActive
-                    ? "bg-surface-2 text-ink"
-                    : "text-ink-subtle hover:bg-surface-1 hover:text-ink"
+                    ? "border-hairline bg-surface-1 text-ink shadow-[0_1px_2px_rgba(31,29,26,0.05)]"
+                    : "border-transparent text-ink-subtle hover:bg-surface-1/70 hover:text-ink"
                 }`}
               >
                 <Icon
-                  size={15}
-                  className={isActive ? "text-primary" : "text-ink-tertiary"}
+                  size={16}
+                  className={
+                    isActive ? "text-primary-text" : "text-ink-tertiary"
+                  }
                 />
                 {item.label}
               </button>
@@ -144,17 +144,15 @@ export default function Sidebar({ open = false, onClose }) {
           })}
         </nav>
 
-        <p className="mb-1.5 mt-6 px-2 text-[11px] text-ink-tertiary">
-          Recent
-        </p>
+        <p className="eyebrow mb-2 mt-7 px-2.5">Recent</p>
 
         <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto">
           {loading ? (
-            <p className="px-2 py-2 text-[11px] text-ink-tertiary">
+            <p className="px-2.5 py-2 text-[12px] italic text-ink-tertiary">
               Loading history...
             </p>
           ) : history.length === 0 ? (
-            <p className="px-2 py-2 text-[11px] text-ink-tertiary">
+            <p className="px-2.5 py-2 text-[12px] italic text-ink-tertiary">
               No queries yet.
             </p>
           ) : (
@@ -164,27 +162,31 @@ export default function Sidebar({ open = false, onClose }) {
                 type="button"
                 title={item.question}
                 onClick={() => goTo(`/history?queryId=${item._id}`)}
-                className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[12px] text-ink-subtle transition hover:bg-surface-1 hover:text-ink"
+                className="flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] leading-5 text-ink-subtle transition hover:bg-surface-1/70 hover:text-ink"
               >
-                <span className="h-1 w-1 shrink-0 rounded-full bg-hairline-tertiary" />
+                <span
+                  className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${
+                    item.status === "success" ? "bg-success" : "bg-danger"
+                  }`}
+                />
                 <span className="truncate">{item.question}</span>
               </button>
             ))
           )}
         </div>
 
-        <div className="mt-auto border-t border-hairline pt-3">
-          <div className="flex items-center gap-2.5 px-1.5 py-1.5">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[10.5px] font-medium text-ink-muted">
+        <div className="mt-auto border-t border-hairline pt-4">
+          <div className="flex items-center gap-2.5 px-1">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft font-serif text-[13px] font-medium text-primary-text">
               {avatarInitial}
             </div>
 
             <div className="min-w-0">
-              <p className="truncate text-[12px] font-medium text-ink">
+              <p className="truncate text-[12.5px] font-medium text-ink">
                 {userName}
               </p>
 
-              <p className="truncate text-[10.5px] text-ink-tertiary">
+              <p className="truncate text-[11px] text-ink-tertiary">
                 {userEmail}
               </p>
             </div>
@@ -194,7 +196,7 @@ export default function Sidebar({ open = false, onClose }) {
               onClick={handleLogout}
               aria-label="Sign out"
               title="Sign out"
-              className="ml-auto rounded-md p-1.5 text-ink-tertiary transition hover:bg-surface-1 hover:text-ink"
+              className="ml-auto rounded-full p-2 text-ink-tertiary transition hover:bg-surface-1 hover:text-ink"
             >
               <LogOut size={15} />
             </button>
