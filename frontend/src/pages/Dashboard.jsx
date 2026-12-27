@@ -8,13 +8,13 @@ import api from "../services/api";
 
 function Stat({ label, value, note, className = "" }) {
   return (
-    <div className={`rounded-xl bg-surface-2/70 px-4 py-4 ${className}`}>
+    <div className={`border-b border-hairline py-4 ${className}`}>
       <dt className="text-[11.5px] font-medium text-ink-subtle">
         {label}
       </dt>
 
-      <dd className="mt-2">
-        <span className="block font-serif text-[28px] font-medium leading-none tracking-[-0.02em] tabular-nums text-ink">
+      <dd className="mt-2.5">
+        <span className="block font-serif text-[29px] font-medium leading-none tracking-[-0.02em] tabular-nums text-ink">
           {value}
         </span>
 
@@ -122,15 +122,15 @@ export default function Dashboard() {
 
   return (
     <AppLayout>
-      <header className="mb-8 max-w-2xl">
+      <header className="mb-6 max-w-[700px]">
         <p className="eyebrow">Workspace</p>
 
-        <h1 className="mt-3 font-serif text-[38px] font-medium leading-[1.08] tracking-[-0.025em] text-ink sm:text-[44px]">
+        <h1 className="mt-2 font-serif text-[40px] font-medium leading-[1.02] tracking-[-0.03em] text-ink sm:text-[52px]">
           What do you want to{" "}
-          <em className="italic text-primary-text">know?</em>
+          <em className="font-normal italic text-primary-text">know?</em>
         </h1>
 
-        <p className="mt-4 max-w-xl text-[14.5px] leading-7 text-ink-muted">
+        <p className="mt-3 max-w-[560px] text-[14px] leading-[1.65] text-ink-muted">
           Ask a question in plain English. NexQuery writes read-only SQL,
           checks it against your schema, and shows the rows.
         </p>
@@ -138,13 +138,13 @@ export default function Dashboard() {
 
       <QueryEditor />
 
-      <div className="mt-12 grid gap-10 border-t border-hairline pt-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-14">
+      <div className="mt-10 grid gap-10 border-t border-hairline-strong pt-7 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-11">
         <section>
-          <div className="mb-4 flex items-end justify-between gap-4">
+          <div className="mb-3 flex items-end justify-between gap-4">
             <div>
               <p className="eyebrow">Recent</p>
 
-              <h2 className="mt-1.5 font-serif text-[22px] font-medium tracking-[-0.015em] text-ink">
+              <h2 className="mt-1 font-serif text-[23px] font-medium leading-tight tracking-[-0.015em] text-ink">
                 Recent queries
               </h2>
             </div>
@@ -152,7 +152,7 @@ export default function Dashboard() {
             <button
               type="button"
               onClick={() => navigate("/history")}
-              className="group inline-flex items-center gap-1.5 text-[12.5px] font-medium text-primary-text transition hover:underline"
+              className="group inline-flex items-center gap-1.5 pb-0.5 text-[12.5px] font-medium text-primary-text transition hover:underline"
             >
               View all
               <ArrowRight
@@ -163,11 +163,11 @@ export default function Dashboard() {
           </div>
 
           {loadingActivity ? (
-            <p className="border-t border-hairline py-5 text-[13px] italic text-ink-subtle">
+            <p className="border-t border-hairline py-5 font-serif text-[13px] italic text-ink-subtle">
               Loading recent queries...
             </p>
           ) : recentQueries.length === 0 ? (
-            <p className="border-t border-hairline py-5 text-[13px] italic text-ink-subtle">
+            <p className="border-t border-hairline py-5 font-serif text-[13px] italic text-ink-subtle">
               No queries yet. Ask a question above to start your notebook.
             </p>
           ) : (
@@ -179,21 +179,21 @@ export default function Dashboard() {
                   onClick={() =>
                     navigate(`/history?queryId=${query._id}`)
                   }
-                  className="group flex w-full items-center gap-4 border-b border-hairline py-4 text-left transition hover:bg-surface-2/50 sm:gap-5"
+                  className="group flex w-full items-center gap-4 border-b border-hairline px-0.5 py-3.5 text-left transition-colors hover:bg-surface-1/40 sm:gap-5"
                 >
-                  <span className="hidden w-6 shrink-0 font-mono text-[10.5px] tabular-nums text-ink-tertiary sm:block">
+                  <span className="hidden w-5 shrink-0 font-mono text-[10px] tabular-nums text-ink-tertiary sm:block">
                     {String(index + 1).padStart(2, "0")}
                   </span>
 
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13.5px] font-medium text-ink">
+                    <p className="truncate text-[13.5px] font-medium text-ink transition-colors group-hover:text-primary-text">
                       {query.question}
                     </p>
 
-                    <p className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px] text-ink-tertiary">
+                    <p className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-ink-tertiary">
                       <span className="inline-flex items-center gap-1.5">
                         <span
-                          className={`h-1.5 w-1.5 rounded-full ${
+                          className={`h-[5px] w-[5px] rounded-full ${
                             query.status === "success"
                               ? "bg-success"
                               : "bg-danger"
@@ -217,7 +217,7 @@ export default function Dashboard() {
                     </p>
                   </div>
 
-                  <div className="hidden shrink-0 items-center gap-3 font-mono text-[10.5px] tabular-nums text-ink-subtle sm:flex">
+                  <div className="hidden shrink-0 items-center gap-2.5 font-mono text-[10px] tabular-nums text-ink-subtle sm:flex">
                     <span>{query.rowCount ?? 0} rows</span>
                     <span className="text-ink-tertiary">·</span>
                     <span>{query.executionTimeMs ?? 0} ms</span>
@@ -229,21 +229,30 @@ export default function Dashboard() {
         </section>
 
         <section>
-          <div className="mb-4">
+          <div className="mb-3">
             <p className="eyebrow">At a glance</p>
 
-            <h2 className="mt-1.5 font-serif text-[22px] font-medium tracking-[-0.015em] text-ink">
+            <h2 className="mt-1 font-serif text-[23px] font-medium leading-tight tracking-[-0.015em] text-ink">
               Workspace
             </h2>
           </div>
 
-          <div className="panel p-4 sm:p-5">
-            <dl className="grid grid-cols-2 gap-2.5">
-              <Stat label="Queries run" value={stats.totalQueries} />
-              <Stat label="Success rate" value={`${stats.successRate}%`} />
+          <div className="border-t border-hairline-strong">
+            <dl className="grid grid-cols-2">
+              <Stat
+                label="Queries run"
+                value={stats.totalQueries}
+                className="border-r border-hairline pr-3.5 sm:pr-4"
+              />
+              <Stat
+                label="Success rate"
+                value={`${stats.successRate}%`}
+                className="pl-4 sm:pl-5"
+              />
               <Stat
                 label="Average run"
                 value={`${stats.avgExecutionTimeMs} ms`}
+                className="border-r border-hairline pr-3.5 sm:pr-4"
               />
               <Stat
                 label="Last run"
@@ -257,20 +266,21 @@ export default function Dashboard() {
                     ? undefined
                     : "No runs yet"
                 }
+                className="pl-4 sm:pl-5"
               />
 
-              <div className="col-span-2 rounded-xl bg-surface-2/70 px-4 py-4">
+              <div className="col-span-2 flex items-center justify-between gap-3 pt-3.5">
                 <dt className="text-[11.5px] font-medium text-ink-subtle">
                   Database
                 </dt>
 
-                <dd className="mt-2 flex items-center gap-2 text-[14px] font-medium text-ink">
+                <dd className="flex items-center gap-2 text-[13px] font-medium text-ink">
                   <span
-                    className={`h-2 w-2 rounded-full ${statusTone}`}
+                    className={`h-1.5 w-1.5 rounded-full ${statusTone}`}
                   />
                   {stats.systemStatus}
 
-                  <span className="ml-auto font-mono text-[10px] font-normal uppercase tracking-[0.12em] text-ink-tertiary">
+                  <span className="ml-2 font-mono text-[9.5px] font-normal uppercase tracking-[0.12em] text-ink-tertiary">
                     Read-only
                   </span>
                 </dd>

@@ -219,27 +219,28 @@ export default function QueryHistory() {
         <div>
           <p className="eyebrow">Archive</p>
 
-          <h1 className="mt-3 font-serif text-[38px] font-medium leading-[1.08] tracking-[-0.025em] text-ink sm:text-[44px]">
+          <h1 className="mt-2 font-serif text-[40px] font-medium leading-[1.02] tracking-[-0.03em] text-ink sm:text-[52px]">
             Query history
           </h1>
 
-          <p className="mt-3 max-w-xl text-[14.5px] leading-7 text-ink-muted">
+          <p className="mt-3 max-w-[560px] text-[14px] leading-[1.65] text-ink-muted">
             Search, revisit, and rerun queries you have already run.
           </p>
         </div>
 
         {pagination && (
-          <p className="rounded-full border border-hairline bg-surface-1 px-3.5 py-1.5 font-mono text-[11px] tabular-nums text-ink-subtle">
-            {pagination.totalQueries} queries
+          <p className="pb-1.5 font-mono text-[11px] tabular-nums text-ink-subtle">
+            <span className="text-ink">{pagination.totalQueries}</span>{" "}
+            queries
           </p>
         )}
       </header>
 
-      <div className="panel overflow-hidden">
-        <div className="flex flex-col gap-4 border-b border-hairline p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <section className="border-t border-hairline-strong">
+        <div className="flex flex-col gap-4 border-b border-hairline px-0.5 py-5 sm:flex-row sm:items-center sm:justify-between sm:py-6">
           <div>
             <p className="eyebrow">Log</p>
-            <h2 className="mt-1 font-serif text-[21px] font-medium tracking-[-0.015em] text-ink">
+            <h2 className="mt-1 font-serif text-[23px] font-medium leading-tight tracking-[-0.015em] text-ink">
               All queries
             </h2>
             <p className="mt-1.5 text-[12px] text-ink-subtle">
@@ -247,11 +248,11 @@ export default function QueryHistory() {
             </p>
           </div>
 
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="relative">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="relative w-full sm:w-64">
               <Search
-                size={15}
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-tertiary"
+                size={14}
+                className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-ink-tertiary"
               />
 
               <input
@@ -260,7 +261,7 @@ export default function QueryHistory() {
                   setSearchInput(event.target.value)
                 }
                 placeholder="Search queries..."
-                className="w-full rounded-xl border border-hairline bg-surface-2/70 py-2.5 pl-9 pr-3 text-[13px] text-ink outline-none transition placeholder:text-ink-tertiary focus:border-primary-focus/60 focus:ring-4 focus:ring-accent-soft sm:w-64"
+                className="w-full border-b border-hairline-strong bg-transparent py-2 pl-6 pr-2 text-[13px] text-ink outline-none transition placeholder:text-ink-tertiary focus:border-primary"
               />
             </div>
 
@@ -268,7 +269,7 @@ export default function QueryHistory() {
               type="button"
               onClick={handleExport}
               disabled={history.length === 0}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-hairline bg-surface-1 px-3.5 py-2.5 text-[12px] font-medium text-ink-subtle transition hover:border-hairline-strong hover:text-ink disabled:opacity-40"
+              className="btn-quiet h-[38px] px-3.5"
             >
               <Download size={13} />
               Export CSV
@@ -277,13 +278,13 @@ export default function QueryHistory() {
         </div>
 
         {actionError && (
-          <div className="flex items-start gap-2.5 border-b border-danger/20 bg-danger-soft p-4 text-[12.5px] text-danger-ink">
+          <div className="flex items-start gap-2.5 border-b border-danger/20 bg-danger-soft/50 px-4 py-3.5 text-[12.5px] text-danger-ink">
             <AlertCircle size={16} className="mt-0.5 shrink-0" />
             <p>{actionError}</p>
             <button
               type="button"
               onClick={() => setActionError("")}
-              className="ml-auto rounded-md p-0.5 transition hover:bg-danger/10"
+              className="ml-auto rounded-[4px] p-0.5 transition hover:bg-danger/10"
               aria-label="Dismiss error"
             >
               <X size={15} />
@@ -292,11 +293,11 @@ export default function QueryHistory() {
         )}
 
         {loading ? (
-          <div className="p-12 text-center font-serif text-[15px] italic text-ink-subtle">
+          <div className="px-2 py-14 text-center font-serif text-[15px] italic text-ink-subtle">
             Loading query history...
           </div>
         ) : error ? (
-          <div className="p-12 text-center text-[13px] text-danger-ink">
+          <div className="px-2 py-14 text-center text-[13px] text-danger-ink">
             {error}
             <button
               type="button"
@@ -310,12 +311,12 @@ export default function QueryHistory() {
             </button>
           </div>
         ) : history.length === 0 ? (
-          <div className="p-12 text-center">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-surface-2 text-ink-tertiary">
-              <History size={20} />
+          <div className="px-2 py-14 text-center">
+            <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-full border border-hairline bg-surface-1 text-ink-tertiary">
+              <History size={19} />
             </div>
 
-            <p className="font-serif text-[19px] font-medium text-ink">
+            <p className="font-serif text-[20px] font-medium text-ink">
               {search
                 ? "No queries match your search."
                 : "No queries found."}
@@ -326,20 +327,20 @@ export default function QueryHistory() {
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-hairline">
+          <div>
             {history.map((item) => (
               <button
                 key={item._id}
                 type="button"
                 onClick={() => openQuery(item)}
-                className="flex w-full flex-col gap-3 p-5 text-left transition hover:bg-surface-2/50 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+                className="flex w-full flex-col gap-3 border-b border-hairline px-0.5 py-4 text-left transition-colors hover:bg-surface-1/40 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-[14px] font-medium text-ink">
+                  <p className="truncate text-[13.5px] font-medium text-ink">
                     {item.question}
                   </p>
 
-                  <p className="mt-1.5 text-[11.5px] text-ink-tertiary">
+                  <p className="mt-1.5 text-[11px] text-ink-tertiary">
                     {new Date(item.createdAt).toLocaleString()}
                   </p>
                 </div>
@@ -350,7 +351,7 @@ export default function QueryHistory() {
 
                   <span className="flex items-center gap-1.5 font-sans text-[11.5px] font-medium">
                     <span
-                      className={`h-1.5 w-1.5 rounded-full ${
+                      className={`h-[5px] w-[5px] rounded-full ${
                         item.status === "success"
                           ? "bg-success"
                           : "bg-danger"
@@ -375,7 +376,7 @@ export default function QueryHistory() {
         )}
 
         {pagination && pagination.totalPages > 0 && (
-          <div className="flex items-center justify-between border-t border-hairline px-5 py-4 sm:px-6">
+          <div className="flex items-center justify-between border-t border-hairline px-0.5 py-4">
             <p className="text-[12px] text-ink-subtle">
               Page {pagination.currentPage} of{" "}
               {pagination.totalPages}
@@ -386,25 +387,25 @@ export default function QueryHistory() {
                 type="button"
                 disabled={!pagination.hasPreviousPage || loading}
                 onClick={() => goToPage(page - 1)}
-                className="rounded-lg border border-hairline bg-surface-1 p-2 text-ink-subtle transition hover:border-hairline-strong hover:text-ink disabled:opacity-30"
+                className="rounded-[3px] border border-hairline-strong bg-transparent p-1.5 text-ink-subtle transition hover:border-ink-tertiary hover:text-ink disabled:opacity-30"
                 aria-label="Previous page"
               >
-                <ChevronLeft size={16} />
+                <ChevronLeft size={15} />
               </button>
 
               <button
                 type="button"
                 disabled={!pagination.hasNextPage || loading}
                 onClick={() => goToPage(page + 1)}
-                className="rounded-lg border border-hairline bg-surface-1 p-2 text-ink-subtle transition hover:border-hairline-strong hover:text-ink disabled:opacity-30"
+                className="rounded-[3px] border border-hairline-strong bg-transparent p-1.5 text-ink-subtle transition hover:border-ink-tertiary hover:text-ink disabled:opacity-30"
                 aria-label="Next page"
               >
-                <ChevronRight size={16} />
+                <ChevronRight size={15} />
               </button>
             </div>
           </div>
         )}
-      </div>
+      </section>
 
       {selectedQuery && (
         <div
@@ -412,18 +413,18 @@ export default function QueryHistory() {
           onClick={closeModal}
         >
           <div
-            className="panel panel-raised max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl"
+            className="panel panel-raised max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-[6px]"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-hairline p-5 sm:px-6">
               <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent-soft text-primary-text">
-                  <Code2 size={16} />
+                <span className="flex h-9 w-9 items-center justify-center rounded-full border border-hairline-strong text-primary-text">
+                  <Code2 size={15} />
                 </span>
 
                 <div>
                   <p className="eyebrow">Record</p>
-                  <h3 className="mt-0.5 font-serif text-[20px] font-medium tracking-[-0.015em] text-ink">
+                  <h3 className="mt-0.5 font-serif text-[22px] font-medium tracking-[-0.015em] text-ink">
                     Query details
                   </h3>
                 </div>
@@ -432,17 +433,17 @@ export default function QueryHistory() {
               <button
                 type="button"
                 onClick={closeModal}
-                className="rounded-full p-2 text-ink-subtle transition hover:bg-surface-2 hover:text-ink"
+                className="rounded-[4px] p-2 text-ink-subtle transition hover:bg-surface-2 hover:text-ink"
                 aria-label="Close query details"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <div className="space-y-6 p-5 sm:p-6">
+            <div className="space-y-6 p-5 sm:p-7">
               <div>
                 <p className="eyebrow mb-2">Question</p>
-                <p className="text-[14px] leading-7 text-ink-muted">
+                <p className="font-serif text-[22px] leading-[1.4] tracking-[-0.01em] text-ink">
                   {selectedQuery.question}
                 </p>
               </div>
@@ -454,14 +455,14 @@ export default function QueryHistory() {
                   <button
                     type="button"
                     onClick={handleCopySql}
-                    className="flex items-center gap-1.5 rounded-lg border border-hairline bg-surface-1 px-2.5 py-1.5 text-[11.5px] font-medium text-ink-subtle transition hover:border-hairline-strong hover:text-ink"
+                    className="btn-quiet"
                   >
-                    {copied ? <Check size={13} /> : <Copy size={13} />}
+                    {copied ? <Check size={12} /> : <Copy size={12} />}
                     {copied ? "Copied" : "Copy SQL"}
                   </button>
                 </div>
 
-                <pre className="overflow-x-auto rounded-xl border border-code-border bg-code-bg p-4 font-mono text-[12.5px] leading-7 text-code-ink">
+                <pre className="overflow-x-auto rounded-[4px] border-l-[3px] border-primary bg-code-bg p-4 font-mono text-[12.5px] leading-7 text-code-ink">
                   <code>
                     {selectedQuery.generatedSQL || "No SQL was generated."}
                   </code>
@@ -469,32 +470,32 @@ export default function QueryHistory() {
               </div>
 
               {selectedQuery.errorMessage && (
-                <div className="rounded-xl border border-danger/25 bg-danger-soft p-3.5 text-[12.5px] leading-6 text-danger-ink">
+                <div className="border-l-2 border-danger bg-danger-soft/50 px-4 py-3 text-[12.5px] leading-6 text-danger-ink">
                   {selectedQuery.errorMessage}
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-xl bg-surface-2/70 p-4">
+              <div className="grid grid-cols-2 border-y border-hairline-strong">
+                <div className="border-r border-hairline py-4 pr-4">
                   <p className="text-[11.5px] font-medium text-ink-subtle">
                     Rows returned
                   </p>
-                  <p className="mt-2 font-serif text-[28px] font-medium leading-none tabular-nums text-ink">
+                  <p className="mt-2.5 font-serif text-[29px] font-medium leading-none tracking-[-0.02em] tabular-nums text-ink">
                     {selectedQuery.rowCount}
                   </p>
                 </div>
 
-                <div className="rounded-xl bg-surface-2/70 p-4">
+                <div className="py-4 pl-5">
                   <p className="text-[11.5px] font-medium text-ink-subtle">
                     Execution time
                   </p>
-                  <p className="mt-2 font-serif text-[28px] font-medium leading-none tabular-nums text-ink">
+                  <p className="mt-2.5 font-serif text-[29px] font-medium leading-none tracking-[-0.02em] tabular-nums text-ink">
                     {selectedQuery.executionTimeMs} ms
                   </p>
                 </div>
               </div>
 
-              <div className="flex flex-col gap-3 border-t border-hairline pt-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-[11.5px] text-ink-tertiary">
                   Executed{" "}
                   {new Date(selectedQuery.createdAt).toLocaleString()}
@@ -504,18 +505,18 @@ export default function QueryHistory() {
                   <button
                     type="button"
                     onClick={handleRerun}
-                    className="flex items-center gap-1.5 rounded-xl border border-hairline bg-surface-1 px-3.5 py-2 text-[12px] font-medium text-ink-muted transition hover:border-hairline-strong hover:text-ink"
+                    className="btn-quiet"
                   >
-                    <RotateCcw size={13} />
+                    <RotateCcw size={12} />
                     Rerun
                   </button>
 
                   <button
                     type="button"
                     onClick={handleDelete}
-                    className="flex items-center gap-1.5 rounded-xl border border-danger/25 px-3.5 py-2 text-[12px] font-medium text-danger-ink transition hover:bg-danger-soft"
+                    className="inline-flex items-center gap-1.5 rounded-[3px] border border-danger/30 px-2.5 py-[5px] text-[11.5px] font-medium text-danger-ink transition hover:bg-danger-soft"
                   >
-                    <Trash2 size={13} />
+                    <Trash2 size={12} />
                     Delete
                   </button>
                 </div>

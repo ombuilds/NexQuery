@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Lock, Mail, User } from "lucide-react";
+import { AlertCircle, Lock, Mail, User } from "lucide-react";
 
 import AuthShell from "../components/AuthShell";
 import api from "../services/api";
@@ -50,26 +50,26 @@ export default function Signup() {
 
   return (
     <AuthShell>
-      <p className="eyebrow">Get started</p>
+      <p className="eyebrow text-primary-text">Get started</p>
 
-      <h2 className="mt-2 font-serif text-[32px] font-medium leading-tight tracking-[-0.02em] text-ink">
+      <h2 className="mt-2.5 font-serif text-[38px] font-medium leading-[1.02] tracking-[-0.03em] text-ink sm:text-[40px]">
         Create account
       </h2>
 
-      <p className="mt-2 text-[13.5px] leading-6 text-ink-subtle">
+      <p className="mt-3 text-[14px] leading-[1.65] text-ink-muted">
         Start asking your database questions in plain English.
       </p>
 
-      <form onSubmit={handleSignup} className="mt-7">
-        <label
-          htmlFor="signup-name"
-          className="block text-[12.5px] font-medium text-ink-muted"
-        >
+      <form onSubmit={handleSignup} className="mt-8">
+        <label htmlFor="signup-name" className="eyebrow block">
           Full name
         </label>
 
-        <div className="mt-2 flex items-center gap-2.5 rounded-xl border border-hairline bg-surface-1 px-3.5 transition focus-within:border-primary-focus/70 focus-within:ring-4 focus-within:ring-accent-soft">
-          <User size={16} className="text-ink-tertiary" />
+        <div className="field-line group mt-1.5">
+          <User
+            size={15}
+            className="shrink-0 text-ink-tertiary transition-colors group-focus-within:text-primary-text"
+          />
 
           <input
             id="signup-name"
@@ -79,19 +79,18 @@ export default function Signup() {
             placeholder="Your name"
             required
             minLength={2}
-            className="w-full bg-transparent py-3 text-[14px] text-ink outline-none placeholder:text-ink-tertiary"
           />
         </div>
 
-        <label
-          htmlFor="signup-email"
-          className="mt-5 block text-[12.5px] font-medium text-ink-muted"
-        >
+        <label htmlFor="signup-email" className="eyebrow mt-5 block">
           Email address
         </label>
 
-        <div className="mt-2 flex items-center gap-2.5 rounded-xl border border-hairline bg-surface-1 px-3.5 transition focus-within:border-primary-focus/70 focus-within:ring-4 focus-within:ring-accent-soft">
-          <Mail size={16} className="text-ink-tertiary" />
+        <div className="field-line group mt-1.5">
+          <Mail
+            size={15}
+            className="shrink-0 text-ink-tertiary transition-colors group-focus-within:text-primary-text"
+          />
 
           <input
             id="signup-email"
@@ -101,19 +100,24 @@ export default function Signup() {
             onChange={handleChange}
             placeholder="you@example.com"
             required
-            className="w-full bg-transparent py-3 text-[14px] text-ink outline-none placeholder:text-ink-tertiary"
           />
         </div>
 
-        <label
-          htmlFor="signup-password"
-          className="mt-5 block text-[12.5px] font-medium text-ink-muted"
-        >
-          Password
-        </label>
+        <div className="mt-5 flex items-baseline justify-between gap-3">
+          <label htmlFor="signup-password" className="eyebrow block">
+            Password
+          </label>
 
-        <div className="mt-2 flex items-center gap-2.5 rounded-xl border border-hairline bg-surface-1 px-3.5 transition focus-within:border-primary-focus/70 focus-within:ring-4 focus-within:ring-accent-soft">
-          <Lock size={16} className="text-ink-tertiary" />
+          <span className="text-[11px] text-ink-tertiary">
+            At least 8 characters
+          </span>
+        </div>
+
+        <div className="field-line group mt-1.5">
+          <Lock
+            size={15}
+            className="shrink-0 text-ink-tertiary transition-colors group-focus-within:text-primary-text"
+          />
 
           <input
             id="signup-password"
@@ -124,24 +128,23 @@ export default function Signup() {
             placeholder="Create a password"
             required
             minLength={8}
-            className="w-full bg-transparent py-3 text-[14px] text-ink outline-none placeholder:text-ink-tertiary"
           />
         </div>
 
-        <p className="mt-2 text-[11.5px] text-ink-tertiary">
-          Use at least 8 characters.
-        </p>
-
         {error && (
-          <p className="mt-4 rounded-xl border border-danger/25 bg-danger-soft p-3.5 text-[12.5px] leading-6 text-danger-ink">
-            {error}
-          </p>
+          <div
+            role="alert"
+            className="mt-5 flex items-start gap-2.5 border-l-2 border-danger bg-danger-soft/50 px-4 py-3 text-[12.5px] leading-6 text-danger-ink"
+          >
+            <AlertCircle size={15} className="mt-[5px] shrink-0" />
+            <p>{error}</p>
+          </div>
         )}
 
         <button
           type="submit"
           disabled={loading}
-          className="mt-6 flex w-full items-center justify-center rounded-xl bg-primary py-3 text-[13.5px] font-medium text-primary-ink transition hover:bg-primary-hover disabled:opacity-50"
+          className="btn-primary mt-7 w-full py-3.5 text-[13px]"
         >
           {loading ? "Creating account..." : "Create account"}
         </button>
@@ -150,14 +153,14 @@ export default function Signup() {
           Already have an account?{" "}
           <Link
             to="/login"
-            className="font-medium text-primary-text underline-offset-4 hover:underline"
+            className="font-semibold text-primary-text underline-offset-4 hover:underline"
           >
             Sign in
           </Link>
         </p>
       </form>
 
-      <p className="mt-8 flex items-center justify-center gap-1.5 text-[11.5px] text-ink-tertiary">
+      <p className="mt-8 flex items-center justify-center gap-2 border-t border-hairline pt-4 text-[11.5px] text-ink-tertiary">
         <Lock size={12} />
         Read-only SQL. Your database is never modified.
       </p>

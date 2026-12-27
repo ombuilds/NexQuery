@@ -1,57 +1,61 @@
 @import "tailwindcss";
 
 /*
- * Field Notes — a warm editorial system.
- * Light mode is paper; dark mode is warm espresso. Semantic tokens switch on
- * <html data-theme="dark">, so components never need paired dark: classes.
+ * Field Notes v2 — a warm editorial system built on rules, serif display
+ * type, and terracotta ink. Light mode is paper; dark mode is espresso.
+ * Semantic tokens switch on <html data-theme="dark">, so components never
+ * need paired dark: classes.
  */
 
 :root {
   color-scheme: light;
 
-  --fw-canvas: #f7f5ef;
-  --fw-sidebar: #f2ede4;
-  --fw-surface-1: #fffdf9;
-  --fw-surface-2: #f2ede4;
-  --fw-surface-3: #e9e3d7;
-  --fw-hairline: #e2dbce;
-  --fw-hairline-strong: #cfc6b4;
-  --fw-hairline-tertiary: #b8ae9b;
+  --fw-canvas: #f6f2e9;
+  --fw-sidebar: #efe9dc;
+  --fw-surface-1: #fbf8f1;
+  --fw-surface-2: #f0eade;
+  --fw-surface-3: #e7dfd0;
+  --fw-hairline: #ded5c3;
+  --fw-hairline-strong: #c9bda7;
+  --fw-hairline-tertiary: #b3a58d;
 
-  --fw-ink: #1f1d1a;
-  --fw-ink-muted: #4e4a42;
-  --fw-ink-subtle: #6b655c;
-  --fw-ink-tertiary: #8d8577;
+  --fw-ink: #1c1a16;
+  --fw-ink-muted: #4b463d;
+  --fw-ink-subtle: #6d665a;
+  --fw-ink-tertiary: #8a8172;
 
-  --fw-primary: #a9583e;
-  --fw-primary-hover: #8f4630;
-  --fw-primary-ink: #ffffff;
-  --fw-primary-text: #a9583e;
+  --fw-primary: #a9563a;
+  --fw-primary-hover: #8e4630;
+  --fw-primary-ink: #fffaf2;
+  --fw-primary-text: #a14f34;
   --fw-primary-focus: #c96f4a;
-  --fw-accent-soft: #f3e4da;
+  --fw-accent-soft: #f0e0d5;
 
   --fw-success: #4a7c59;
-  --fw-success-soft: #e7efe5;
-  --fw-success-ink: #335b3f;
+  --fw-success-soft: #e8efe4;
+  --fw-success-ink: #35593f;
 
   --fw-danger: #b3432f;
   --fw-danger-soft: #f7e4df;
   --fw-danger-ink: #8c2e1f;
 
-  --fw-code-bg: #26231f;
-  --fw-code-ink: #efe9dd;
-  --fw-code-border: #26231f;
+  --fw-code-bg: #26221d;
+  --fw-code-ink: #f0e9db;
+  --fw-code-border: #26221d;
 
-  --fw-overlay: rgba(31, 29, 26, 0.42);
+  --fw-overlay: rgba(28, 26, 22, 0.42);
 
-  --fw-auth-panel: #a9583e;
-  --fw-auth-ink: #f8f0e4;
-  --fw-auth-muted: rgba(248, 240, 228, 0.78);
-  --fw-auth-rule: rgba(248, 240, 228, 0.16);
+  --fw-auth-panel: #221b15;
+  --fw-auth-ink: #f4ecde;
+  --fw-auth-muted: rgba(244, 236, 222, 0.7);
+  --fw-auth-rule: rgba(244, 236, 222, 0.065);
+  --fw-auth-accent: #e39a7a;
+  --fw-auth-mark: #b85f41;
+  --fw-auth-mark-ink: #fdf6ea;
+  --fw-auth-glow: rgba(201, 111, 74, 0.24);
 
-  --fw-shadow-panel: 0 1px 2px rgba(31, 29, 26, 0.04),
-    0 14px 32px -26px rgba(31, 29, 26, 0.28);
-  --fw-shadow-raised: 0 28px 70px rgba(31, 29, 26, 0.2);
+  --fw-shadow-panel: 0 1px 2px rgba(28, 26, 22, 0.04);
+  --fw-shadow-raised: 0 28px 70px rgba(28, 26, 22, 0.22);
 
   --fw-font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", sans-serif;
@@ -64,25 +68,25 @@ html[data-theme="dark"] {
   color-scheme: dark;
 
   --fw-canvas: #171512;
-  --fw-sidebar: #1d1a17;
-  --fw-surface-1: #201d19;
-  --fw-surface-2: #292520;
-  --fw-surface-3: #322d27;
-  --fw-hairline: #352f28;
-  --fw-hairline-strong: #4a4238;
-  --fw-hairline-tertiary: #5a5145;
+  --fw-sidebar: #1d1a16;
+  --fw-surface-1: #201d18;
+  --fw-surface-2: #28241e;
+  --fw-surface-3: #332e27;
+  --fw-hairline: #352f27;
+  --fw-hairline-strong: #4a4135;
+  --fw-hairline-tertiary: #5c5243;
 
-  --fw-ink: #f4eee2;
-  --fw-ink-muted: #d3c9b8;
-  --fw-ink-subtle: #a79d8c;
-  --fw-ink-tertiary: #857c6e;
+  --fw-ink: #f3ecdf;
+  --fw-ink-muted: #d2c8b6;
+  --fw-ink-subtle: #a69b88;
+  --fw-ink-tertiary: #807668;
 
   --fw-primary: #c96f4a;
   --fw-primary-hover: #d98362;
   --fw-primary-ink: #1b1410;
   --fw-primary-text: #e39a7a;
   --fw-primary-focus: #e08e6c;
-  --fw-accent-soft: #3a2a22;
+  --fw-accent-soft: #3a2a21;
 
   --fw-success: #7fb58d;
   --fw-success-soft: #243026;
@@ -92,16 +96,20 @@ html[data-theme="dark"] {
   --fw-danger-soft: #3a2320;
   --fw-danger-ink: #f1a696;
 
-  --fw-code-bg: #100f0d;
-  --fw-code-ink: #efe9dd;
-  --fw-code-border: #352f28;
+  --fw-code-bg: #100f0c;
+  --fw-code-ink: #f0e9db;
+  --fw-code-border: #100f0c;
 
-  --fw-overlay: rgba(0, 0, 0, 0.65);
+  --fw-overlay: rgba(0, 0, 0, 0.66);
 
-  --fw-auth-panel: #40281e;
+  --fw-auth-panel: #3b261d;
   --fw-auth-ink: #f8f0e4;
-  --fw-auth-muted: rgba(248, 240, 228, 0.75);
-  --fw-auth-rule: rgba(248, 240, 228, 0.14);
+  --fw-auth-muted: rgba(248, 240, 228, 0.72);
+  --fw-auth-rule: rgba(248, 240, 228, 0.1);
+  --fw-auth-accent: #e8a385;
+  --fw-auth-mark: #c96f4a;
+  --fw-auth-mark-ink: #1b1410;
+  --fw-auth-glow: rgba(201, 111, 74, 0.16);
 
   --fw-shadow-panel: none;
   --fw-shadow-raised: 0 28px 70px rgba(0, 0, 0, 0.55);
@@ -146,6 +154,9 @@ html[data-theme="dark"] {
   --color-auth-panel: var(--fw-auth-panel);
   --color-auth-ink: var(--fw-auth-ink);
   --color-auth-muted: var(--fw-auth-muted);
+  --color-auth-accent: var(--fw-auth-accent);
+  --color-auth-mark: var(--fw-auth-mark);
+  --color-auth-mark-ink: var(--fw-auth-mark-ink);
 
   --font-sans: var(--fw-font-sans);
   --font-serif: var(--fw-font-serif);
@@ -171,13 +182,6 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-button,
-input,
-textarea,
-select {
-  font: inherit;
 }
 
 button {
@@ -232,7 +236,7 @@ select:focus-visible {
 @layer components {
   .panel {
     border: 1px solid var(--fw-hairline);
-    border-radius: 1rem;
+    border-radius: 6px;
     background-color: var(--fw-surface-1);
     box-shadow: var(--fw-shadow-panel);
   }
@@ -247,59 +251,155 @@ select:focus-visible {
     font-family: var(--fw-font-sans);
     font-size: 0.6875rem;
     font-weight: 600;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.16em;
     line-height: 1.4;
     text-transform: uppercase;
     color: var(--fw-ink-subtle);
   }
 
-  .run-thread {
-    position: relative;
-    padding-left: 2.75rem;
-    counter-reset: run-step;
+  /* Primary action: terracotta ink, crisp editorial corners. */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border: 0;
+    border-radius: 3px;
+    background-color: var(--fw-primary);
+    color: var(--fw-primary-ink);
+    padding: 0.625rem 1.125rem;
+    font-family: var(--fw-font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
   }
 
-  .run-thread::before {
-    content: "";
-    position: absolute;
-    top: 0.85rem;
-    bottom: 1.4rem;
-    left: 0.875rem;
-    width: 1px;
-    background-color: var(--fw-hairline);
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--fw-primary-hover);
+  }
+
+  .btn-primary:disabled {
+    background-color: var(--fw-surface-3);
+    color: var(--fw-ink-tertiary);
+    cursor: not-allowed;
+  }
+
+  /* Quiet outlined action used beside step headings and in toolbars. */
+  .btn-quiet {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border: 1px solid var(--fw-hairline-strong);
+    border-radius: 3px;
+    background-color: transparent;
+    color: var(--fw-ink-subtle);
+    padding: 0.3125rem 0.625rem;
+    font-family: var(--fw-font-sans);
+    font-size: 0.71875rem;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition:
+      border-color 150ms ease,
+      color 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .btn-quiet:hover:not(:disabled) {
+    border-color: var(--fw-ink-tertiary);
+    color: var(--fw-ink);
+  }
+
+  .btn-quiet:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Underlined form field for auth and search inputs. */
+  .field-line {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    border-bottom: 1px solid var(--fw-hairline-strong);
+    background-color: transparent;
+    transition: border-color 150ms ease;
+  }
+
+  .field-line:focus-within {
+    border-color: var(--fw-primary);
+  }
+
+  .field-line input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    background-color: transparent;
+    padding: 0.6875rem 0;
+    color: var(--fw-ink);
+    font-size: 0.875rem;
+    outline: none;
+  }
+
+  .field-line input::placeholder {
+    color: var(--fw-ink-tertiary);
+  }
+
+  /*
+   * Numbered query thread: 01 / 02 / 03 inside hairline circles, joined
+   * by a single vertical rule between steps.
+   */
+  .run-thread {
+    position: relative;
+    padding-left: 48px;
+    counter-reset: run-step;
   }
 
   .run-node {
     position: relative;
+    padding-bottom: 26px;
     counter-increment: run-step;
     animation: run-node-in 240ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .run-node:last-child {
+    padding-bottom: 0;
   }
 
   .run-node::before {
     content: counter(run-step, decimal-leading-zero);
     position: absolute;
-    top: -0.1rem;
-    left: -2.75rem;
+    top: -4px;
+    left: -48px;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 30px;
+    height: 30px;
     border: 1px solid var(--fw-hairline-strong);
     border-radius: 999px;
     background-color: var(--fw-canvas);
     color: var(--fw-primary-text);
     font-family: var(--fw-font-serif);
-    font-size: 0.6875rem;
+    font-size: 0.625rem;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     line-height: 1;
   }
 
-  .run-node:last-child::before {
-    border-color: var(--fw-primary);
-    background-color: var(--fw-primary);
-    color: var(--fw-primary-ink);
+  .run-node:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 32px;
+    bottom: 0;
+    left: -33px;
+    width: 1px;
+    background-color: var(--fw-hairline);
   }
 }
 

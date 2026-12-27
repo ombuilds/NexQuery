@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { THEME_KEY, ThemeContext } from "./theme-context";
 
 const THEME_COLORS = {
-  light: "#F7F5EF",
+  light: "#f6f2e9",
   dark: "#171512",
 };
 
@@ -18,14 +18,7 @@ const readStoredTheme = () => {
     // Storage can be unavailable in private or restricted contexts.
   }
 
-  if (
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-color-scheme: dark)").matches
-  ) {
-    return "dark";
-  }
-
+  // Field Notes v2 is light-first; dark espresso is an explicit choice.
   return "light";
 };
 
@@ -49,37 +42,6 @@ export function ThemeProvider({ children }) {
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute("content", THEME_COLORS[theme]);
   }, [theme]);
-
-  useEffect(() => {
-    if (
-      typeof window === "undefined" ||
-      typeof window.matchMedia !== "function"
-    ) {
-      return undefined;
-    }
-
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-
-    const handleChange = (event) => {
-      try {
-        const stored = localStorage.getItem(THEME_KEY);
-
-        if (stored === "light" || stored === "dark") {
-          return;
-        }
-      } catch {
-        // Without storage access, follow the system preference.
-      }
-
-      setThemeState(event.matches ? "dark" : "light");
-    };
-
-    mediaQuery.addEventListener?.("change", handleChange);
-
-    return () => {
-      mediaQuery.removeEventListener?.("change", handleChange);
-    };
-  }, []);
 
   const setTheme = useCallback((nextTheme) => {
     const value = nextTheme === "dark" ? "dark" : "light";

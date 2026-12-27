@@ -98,25 +98,25 @@ export default function SchemaExplorer() {
 
   return (
     <AppLayout>
-      <header className="mb-8 max-w-2xl">
+      <header className="mb-8 max-w-[700px]">
         <p className="eyebrow">Reference</p>
 
-        <h1 className="mt-3 font-serif text-[38px] font-medium leading-[1.08] tracking-[-0.025em] text-ink sm:text-[44px]">
+        <h1 className="mt-2 font-serif text-[40px] font-medium leading-[1.02] tracking-[-0.03em] text-ink sm:text-[52px]">
           Database schema
         </h1>
 
-        <p className="mt-3 max-w-xl text-[14.5px] leading-7 text-ink-muted">
+        <p className="mt-3 max-w-[560px] text-[14px] leading-[1.65] text-ink-muted">
           Explore the tables, columns, keys, and relationships that
           NexQuery can safely query.
         </p>
       </header>
 
       {loading ? (
-        <div className="panel p-12 text-center font-serif text-[15px] italic text-ink-subtle">
+        <div className="border-y border-hairline py-14 text-center font-serif text-[15px] italic text-ink-subtle">
           Loading database schema...
         </div>
       ) : error ? (
-        <div className="rounded-xl border border-danger/25 bg-danger-soft p-8 text-center text-[13px] text-danger-ink">
+        <div className="border-y border-danger/25 bg-danger-soft/50 px-4 py-10 text-center text-[13px] text-danger-ink">
           {error}
           <button
             type="button"
@@ -130,13 +130,13 @@ export default function SchemaExplorer() {
           </button>
         </div>
       ) : schema ? (
-        <div className="space-y-4">
-          <div className="panel grid grid-cols-3 divide-x divide-hairline overflow-hidden">
-            <div className="px-4 py-4 sm:px-6 sm:py-5">
+        <div className="space-y-6">
+          <div className="grid grid-cols-3 divide-x divide-hairline border-y border-hairline-strong">
+            <div className="py-4 pr-4 sm:py-5">
               <p className="text-[11.5px] font-medium text-ink-subtle">
                 Tables
               </p>
-              <p className="mt-1.5 font-serif text-[28px] font-medium leading-none tabular-nums tracking-[-0.02em] text-ink sm:text-[32px]">
+              <p className="mt-2 font-serif text-[29px] font-medium leading-none tabular-nums tracking-[-0.02em] text-ink sm:text-[32px]">
                 {schema.totalTables}
               </p>
             </div>
@@ -145,22 +145,22 @@ export default function SchemaExplorer() {
               <p className="text-[11.5px] font-medium text-ink-subtle">
                 Columns
               </p>
-              <p className="mt-1.5 font-serif text-[28px] font-medium leading-none tabular-nums tracking-[-0.02em] text-ink sm:text-[32px]">
+              <p className="mt-2 font-serif text-[29px] font-medium leading-none tabular-nums tracking-[-0.02em] text-ink sm:text-[32px]">
                 {schema.totalColumns}
               </p>
             </div>
 
-            <div className="px-4 py-4 sm:px-6 sm:py-5">
+            <div className="py-4 pl-4 sm:py-5 sm:pl-6">
               <p className="text-[11.5px] font-medium text-ink-subtle">
                 Relationships
               </p>
-              <p className="mt-1.5 font-serif text-[28px] font-medium leading-none tabular-nums tracking-[-0.02em] text-ink sm:text-[32px]">
+              <p className="mt-2 font-serif text-[29px] font-medium leading-none tabular-nums tracking-[-0.02em] text-ink sm:text-[32px]">
                 {schema.relationships.length}
               </p>
             </div>
           </div>
 
-          <div className="panel flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex flex-col gap-3 px-0.5 pb-1 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-mono text-[13px] text-ink">
                 {schema.database}
@@ -170,23 +170,23 @@ export default function SchemaExplorer() {
               </p>
             </div>
 
-            <div className="relative">
+            <div className="relative w-full sm:w-72">
               <Search
-                size={15}
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-tertiary"
+                size={14}
+                className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-ink-tertiary"
               />
 
               <input
                 value={filter}
                 onChange={(event) => setFilter(event.target.value)}
                 placeholder="Find a table or column..."
-                className="w-full rounded-xl border border-hairline bg-surface-2/70 py-2.5 pl-9 pr-3 text-[13px] text-ink outline-none transition placeholder:text-ink-tertiary focus:border-primary-focus/60 focus:ring-4 focus:ring-accent-soft sm:w-72"
+                className="w-full border-b border-hairline-strong bg-transparent py-2 pl-6 pr-2 text-[13px] text-ink outline-none transition placeholder:text-ink-tertiary focus:border-primary"
               />
             </div>
           </div>
 
           {filteredTables.length > 0 && (
-            <div className="panel overflow-hidden">
+            <div className="border-t border-hairline-strong">
               {filteredTables.map((table, tableIndex) => (
                 <section
                   key={table.tableName}
@@ -194,21 +194,21 @@ export default function SchemaExplorer() {
                     tableIndex > 0 ? "border-t border-hairline" : ""
                   }
                 >
-                  <div className="flex items-center justify-between gap-4 bg-surface-2/60 px-5 py-3 sm:px-6">
-                    <h2 className="font-mono text-[13px] font-medium text-ink">
+                  <div className="flex items-baseline justify-between gap-4 px-0.5 py-4">
+                    <h2 className="font-mono text-[13px] font-semibold text-ink">
                       {table.tableName}
                     </h2>
 
-                    <span className="text-[11px] text-ink-tertiary">
+                    <span className="font-mono text-[10.5px] text-ink-tertiary">
                       {table.columns.length} columns
                     </span>
                   </div>
 
-                  <div className="divide-y divide-hairline border-t border-hairline">
+                  <div className="border-t border-hairline">
                     {table.columns.map((column) => (
                       <div
                         key={column.name}
-                        className="flex flex-col gap-2 px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+                        className="flex flex-col gap-2 border-b border-hairline px-0.5 py-3 last:border-b-0 sm:flex-row sm:items-center sm:justify-between"
                       >
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
@@ -217,19 +217,19 @@ export default function SchemaExplorer() {
                             </p>
 
                             {column.key === "PRI" && (
-                              <span className="rounded-md border border-primary/25 bg-accent-soft px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.08em] text-primary-text">
+                              <span className="rounded-[3px] bg-accent-soft px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-primary-text">
                                 PK
                               </span>
                             )}
 
                             {column.key === "UNI" && (
-                              <span className="rounded-md border border-hairline bg-surface-2 px-1.5 py-0.5 text-[9.5px] uppercase tracking-[0.08em] text-ink-subtle">
+                              <span className="rounded-[3px] border border-hairline px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-ink-subtle">
                                 Unique
                               </span>
                             )}
 
                             {column.nullable && (
-                              <span className="rounded-md border border-hairline bg-surface-2 px-1.5 py-0.5 text-[9.5px] uppercase tracking-[0.08em] text-ink-tertiary">
+                              <span className="rounded-[3px] border border-hairline px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-ink-tertiary">
                                 Nullable
                               </span>
                             )}
@@ -243,7 +243,7 @@ export default function SchemaExplorer() {
                             )}
                         </div>
 
-                        <span className="shrink-0 self-start rounded-md border border-hairline bg-surface-2 px-2 py-1 font-mono text-[10.5px] text-ink-subtle sm:self-auto">
+                        <span className="shrink-0 self-start font-mono text-[10.5px] text-ink-subtle sm:self-auto">
                           {column.type}
                         </span>
                       </div>
@@ -255,29 +255,29 @@ export default function SchemaExplorer() {
           )}
 
           {filteredTables.length === 0 && (
-            <div className="panel p-10 text-center font-serif text-[15px] italic text-ink-subtle">
+            <div className="border-y border-hairline py-12 text-center font-serif text-[15px] italic text-ink-subtle">
               No tables or columns match “{filter}”.
             </div>
           )}
 
-          <div className="panel overflow-hidden">
-            <div className="border-b border-hairline px-5 py-4 sm:px-6">
+          <section className="border-t border-hairline-strong pt-5">
+            <div className="mb-2">
               <p className="eyebrow">Graph</p>
-              <h2 className="mt-1 font-serif text-[21px] font-medium tracking-[-0.015em] text-ink">
+              <h2 className="mt-1 font-serif text-[23px] font-medium leading-tight tracking-[-0.015em] text-ink">
                 Relationships
               </h2>
             </div>
 
             {filteredRelationships.length === 0 ? (
-              <p className="p-5 text-[13px] italic text-ink-subtle sm:px-6">
+              <p className="border-t border-hairline py-5 font-serif text-[13px] italic text-ink-subtle">
                 No relationships match your search.
               </p>
             ) : (
-              <div className="divide-y divide-hairline">
+              <div className="border-t border-hairline">
                 {filteredRelationships.map((relationship) => (
                   <div
                     key={`${relationship.fromTable}.${relationship.fromColumn}-${relationship.toTable}.${relationship.toColumn}`}
-                    className="flex flex-col gap-1.5 px-5 py-3.5 text-[12px] sm:flex-row sm:items-center sm:gap-2.5 sm:px-6"
+                    className="flex flex-col gap-1.5 border-b border-hairline px-0.5 py-3.5 text-[12px] sm:flex-row sm:items-center sm:gap-2.5"
                   >
                     <span className="font-mono text-ink-muted">
                       {relationship.fromTable}.{relationship.fromColumn}
@@ -295,7 +295,7 @@ export default function SchemaExplorer() {
                 ))}
               </div>
             )}
-          </div>
+          </section>
         </div>
       ) : null}
     </AppLayout>
